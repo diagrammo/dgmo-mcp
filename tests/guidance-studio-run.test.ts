@@ -7,6 +7,7 @@
 // ============================================================
 
 import { Readable } from 'node:stream';
+import type * as FsModule from 'node:fs';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 
@@ -17,7 +18,7 @@ vi.mock('node:child_process', () => ({ execFile }));
 // checkout beside this repo. The studio read the language reference from that
 // sibling only, so every run answered 400 there and passed on anchor (#1012).
 vi.mock('node:fs', async (importOriginal) => {
-  const fs = await importOriginal<typeof import('node:fs')>();
+  const fs = await importOriginal<typeof FsModule>();
   const { fileURLToPath } = await import('node:url');
   const sibling = fileURLToPath(new URL('../../dgmo', import.meta.url));
   const absent = (p: unknown): boolean =>

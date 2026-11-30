@@ -14,6 +14,7 @@
 // `dist/render-helpers.js` (F13 — built output, not raw ../../src/*.ts), so
 // `require.resolve`/font bundling run in plain Node. `pnpm studio` builds first.
 // ============================================================
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Plugin } from 'vite';
 import { writeFileSync, readFileSync, existsSync, renameSync } from 'node:fs';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -27,6 +28,7 @@ import {
   extractCategorizeRule,
 } from '../../src/reference';
 import { assetRoots } from '../../src/asset-roots';
+import type * as RenderHelpersModule from '../../src/render-helpers';
 
 const TIPS_BLOCK_RE = /<!--\s*TIPS start\s*-->[\s\S]*?<!--\s*TIPS end\s*-->/;
 
@@ -53,7 +55,7 @@ const TRIALS_PATH = path.join(here, 'trial-runs.json');
 const RENDER_HELPERS_PATH = path.join(REPO_ROOT, 'dist/render-helpers.js');
 const RENDER_HELPERS = pathToFileURL(RENDER_HELPERS_PATH).href;
 
-type RenderHelpers = typeof import('../../src/render-helpers');
+type RenderHelpers = typeof RenderHelpersModule;
 let helpersPromise: Promise<RenderHelpers> | null = null;
 /** Load the built render helpers once (dynamic import → plain Node runtime). */
 function loadHelpers(): Promise<RenderHelpers> {
@@ -177,18 +179,14 @@ function runClaude(
   });
 }
 
-function sendJson(
-  res: import('node:http').ServerResponse,
-  code: number,
-  body: unknown
-): void {
+function sendJson(res: ServerResponse, code: number, body: unknown): void {
   res.statusCode = code;
   res.setHeader('content-type', 'application/json');
   res.end(JSON.stringify(body));
 }
 
 /** True when the request has no Origin, or one naming the Host it was sent to. */
-function isOwnOrigin(req: import('node:http').IncomingMessage): boolean {
+function isOwnOrigin(req: IncomingMessage): boolean {
   const origin = req.headers.origin;
   if (origin === undefined) return true;
   try {
@@ -198,7 +196,7 @@ function isOwnOrigin(req: import('node:http').IncomingMessage): boolean {
   }
 }
 
-function readBody(req: import('node:http').IncomingMessage): Promise<string> {
+function readBody(req: IncomingMessage): Promise<string> {
   return new Promise((resolve) => {
     let b = '';
     req.on('data', (c) => (b += c));

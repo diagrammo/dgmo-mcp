@@ -20,6 +20,7 @@ import {
   afterAll,
   beforeEach,
 } from 'vitest';
+import type * as ChildProcessModule from 'node:child_process';
 import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -31,7 +32,7 @@ const { exec, execFile } = vi.hoisted(() => ({
   execFile: vi.fn(),
 }));
 vi.mock('node:child_process', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('node:child_process')>()),
+  ...(await importOriginal<typeof ChildProcessModule>()),
   exec,
   execFile,
 }));

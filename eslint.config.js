@@ -24,6 +24,13 @@ export default tseslint.config(
       '@typescript-eslint/no-explicit-any': 'error',
       '@typescript-eslint/no-floating-promises': 'error',
       '@typescript-eslint/no-misused-promises': 'error',
+      // The ratchet dgmo and diagrammo-app already hold (#2540).
+      '@typescript-eslint/switch-exhaustiveness-check': [
+        'error',
+        { considerDefaultExhaustiveForUnions: true },
+      ],
+      '@typescript-eslint/prefer-optional-chain': 'error',
+      '@typescript-eslint/consistent-type-imports': 'error',
       // Measured at zero hits and turned on as a ratchet (#992): an object
       // interpolated as `[object Object]`, string eval, a non-string in a
       // template literal, a union swallowed by `any`/`unknown`.
