@@ -148,7 +148,7 @@ describe('space tools', () => {
       action: 'created',
       id: 'd-1',
       title: 'System',
-      folder: 'Docs',
+      folder: 'docs',
       version: 'v-3',
     });
     const put = requests.find((q) => q.method === 'PUT');
@@ -156,7 +156,7 @@ describe('space tools', () => {
     expect(put?.body).toMatchObject({
       title: 'System',
       source: SOURCE,
-      folderId: 'f-docs',
+      folder: 'docs',
       chartType: 'flowchart',
     });
   });
