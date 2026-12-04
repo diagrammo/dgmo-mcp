@@ -24,7 +24,7 @@ import {
 } from '@diagrammo/dgmo/advanced';
 import { validateFlowchartStructure } from './flowchart-structure.js';
 import { Resvg } from '@resvg/resvg-js';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { assetRoots } from './asset-roots.js';
 import { emojiOmittedWarning, stripEmojiFromSvg } from './emoji-strip.js';
@@ -46,7 +46,18 @@ function resolveBundledFonts(): string[] {
       join(root, 'fonts', 'Inter-Bold.ttf'),
     ];
     const found = candidates.filter((f) => existsSync(f));
-    if (found.length > 0) return found;
+    if (found.length > 0) {
+      // Any further face staged beside them — the italic pair, so PNGs draw
+      // italic as italic rather than upright (diagrammo/diagrammo#2679).
+      const dir = join(root, 'fonts');
+      for (const name of readdirSync(dir).sort()) {
+        const path = join(dir, name);
+        if (/^Inter-.+\.ttf$/.test(name) && !found.includes(path)) {
+          found.push(path);
+        }
+      }
+      return found;
+    }
   }
   return [];
 }

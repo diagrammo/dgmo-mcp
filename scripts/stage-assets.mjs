@@ -81,6 +81,18 @@ for (const [from, to] of ASSETS) {
   staged.push(to);
 }
 
+// Every other Inter face the library ships — today the Italic and Bold Italic
+// pair (diagrammo/diagrammo#2679). Optional, unlike the two above: a library
+// that predates them still stages cleanly, and the server's PNGs then draw
+// italic upright, as they always did.
+for (const name of readdirSync(join(src, 'fonts'))) {
+  if (!/^Inter-.+\.ttf$/.test(name)) continue;
+  const to = `fonts/${name}`;
+  if (staged.includes(to)) continue;
+  cpSync(join(src, 'fonts', name), join(DIST, to));
+  staged.push(to);
+}
+
 const bytes = (path) => {
   const st = statSync(path);
   if (!st.isDirectory()) return st.size;
