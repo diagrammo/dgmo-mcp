@@ -46,3 +46,14 @@ minimumReleaseAgeExclude:
   - 'fumadocs-dgmo'
   - 'nextra-dgmo'
   - 'vitepress-dgmo'
+
+# pnpm 12 prep (#2788): exact versions exempt from `no-downgrade`, never names (pnpm 12
+# rejects a name: ERR_PNPM_TRUST_DOWNGRADE). Probed 2026-12-07 with pnpm 12.26.0. Each is the
+# NEWEST release of an older line that a newer line (with different trust signals) has
+# overtaken, so no newer version in range exists to move to. All transitive unless noted.
+# Drop an entry once nothing resolves it.
+#   chokidar 4.0.3          last 4.x, published 2024-12-18; 5.x and 6.x exist
+#   undici-types 6.21.0     last 6.x (@types/node 22 line); newer majors exist
+trustPolicyExclude:
+  - 'chokidar@4.0.3'
+  - 'undici-types@6.21.0'
