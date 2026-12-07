@@ -13,7 +13,6 @@ import {
   render,
   parseDgmo,
   parseDgmoChartType,
-  extractPaletteDirective,
   formatDgmoError,
   loadMapData,
   INVALID_COLOR_CODE,
@@ -188,12 +187,14 @@ export function inputSizeError(dgmo: string): string | null {
       return `The diagram has more than ${MAX_NODES_AND_EDGES} nodes and edges (counted to line ${i + 1}). Split it into smaller diagrams.`;
     }
   }
-  // Only once every line is within MAX_LINE_CHARS, so the type is read from a
-  // bounded first line. Read it as parseDgmo does: a leading `palette` line
-  // (and its block) is lifted to `//` first. On the raw text that line hid the
-  // type, inference took the arrows for a sequence, and a dagre graph skipped
-  // MAX_GRAPH_COUNT (diagrammo/diagrammo#1663).
-  const chartType = parseDgmoChartType(extractPaletteDirective(dgmo).content);
+  // Only once every line and the total are within their caps, so the parse is
+  // bounded. Take the type from parseDgmo itself, the preprocessing render()
+  // lays out from: it lifts the leading `palette`, `size` and `aspect` lines
+  // before it reads the type. Lifting them here one at a time missed one each
+  // time — a leading palette line (diagrammo/diagrammo#1663), then a leading
+  // size or aspect line (diagrammo/diagrammo#2791) hid the type, inference
+  // took the arrows for a sequence, and a dagre graph skipped MAX_GRAPH_COUNT.
+  const chartType = parseDgmo(dgmo).chartType;
   if (
     count > MAX_GRAPH_COUNT &&
     chartType &&

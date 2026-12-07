@@ -195,4 +195,54 @@ describe('input caps in renderPipeline, before parse and layout (#1557)', () => 
       ).toBeNull();
     });
   });
+
+  describe('reads the chart type past a leading size or aspect line, as render() does (#2791)', () => {
+    const GRAPH_TYPES = [
+      'boxes-and-lines',
+      'flowchart',
+      'er',
+      'class',
+      'state',
+      'c4',
+      'infra',
+      'pert',
+      'sitemap',
+    ];
+    const CANVAS_LINES = ['size 1200x675', 'aspect 16:9'];
+    // The chart-type line plus 150 lines of one node and one connector: 301
+    // without the canvas line, 302 with it — both past MAX_GRAPH_COUNT.
+    const arrows = Array.from({ length: 150 }, (_, i) => `a${i} -> b${i}`);
+    for (const line of CANVAS_LINES) {
+      for (const type of GRAPH_TYPES) {
+        it(`refuses a ${type} graph past the graph cap behind a leading \`${line}\` line`, () => {
+          const src = [line, type, ...arrows].join('\n');
+          expect(inputSizeError(src)).toBe(
+            `The ${type} diagram has 302 nodes and edges; the limit for this chart type is 300. Split it into smaller diagrams.`
+          );
+        });
+      }
+    }
+
+    // The audit's payload: 400 edges behind a size line, 801 nodes and edges.
+    for (const line of CANVAS_LINES) {
+      it(`refuses the 400-edge \`${line}\` payload before renderPipeline lays it out`, async () => {
+        const src = [
+          line,
+          'boxes-and-lines',
+          ...Array.from({ length: 400 }, (_, i) => `N${i} -> N${i + 1}`),
+        ].join('\n');
+        const r = await renderPipeline(src, opts);
+        expect(r.svg).toBeNull();
+        expect(r.error).toMatch(
+          /^The boxes-and-lines diagram has 802 nodes and edges; the limit for this chart type is 300\./
+        );
+      });
+    }
+
+    it('still passes a small diagram with a leading size line', () => {
+      expect(
+        inputSizeError('size 1200x675\nboxes-and-lines\na -> b\nb -> c')
+      ).toBeNull();
+    });
+  });
 });
