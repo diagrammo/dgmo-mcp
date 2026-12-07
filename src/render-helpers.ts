@@ -96,11 +96,46 @@ function glyphCoverageWarning(svg: string): string | undefined {
   return undefined;
 }
 
+// The largest PNG side svgToPngBase64 will draw: 2 × MAX_CANVAS_PX in
+// src/index.ts, the raster the tool's own width and height cap allows at 2x.
+// That cap bounds only the tool parameters; a `size` or `aspect` line in the
+// diagram sizes the SVG past it, and Resvg then allocated a pixmap of any size
+// (a 12000x12000 PNG took the process to 1.4 GB, diagrammo/diagrammo#2791).
+// So the bound is applied to the SVG Resvg is about to draw.
+const MAX_PNG_SIDE_PX = 8192;
+// Below half scale a PNG is too small to read, so a diagram that would need it
+// is refused rather than drawn: the SVG format has no raster to bound.
+const MIN_PNG_ZOOM = 0.5;
+
 export function svgToPngBase64(svg: string, background?: string): string {
   // Emoji are dropped before resvg sees them — see src/emoji-strip.ts
   // (diagrammo/diagrammo#1423). SVG output never comes through here.
-  const resvg = new Resvg(stripEmojiFromSvg(svg), {
-    fitTo: { mode: 'zoom' as const, value: 2 },
+  const source = stripEmojiFromSvg(svg);
+  let resvg = newResvg(source, 2, background);
+  // `width` and `height` are the SVG's own size; parsing it allocates no
+  // pixmap, so this is checked before render() does.
+  const side = Math.max(resvg.width, resvg.height);
+  if (!(side > 0) || !Number.isFinite(side)) {
+    throw new Error('The diagram has no drawable size, so no PNG was made.');
+  }
+  if (side * 2 > MAX_PNG_SIDE_PX) {
+    const zoom = MAX_PNG_SIDE_PX / side;
+    if (zoom < MIN_PNG_ZOOM) {
+      throw new Error(
+        `The diagram is ${Math.ceil(resvg.width)}x${Math.ceil(resvg.height)} px; ` +
+          `a PNG must fit in ${MAX_PNG_SIDE_PX} px a side, which would draw it ` +
+          `below half scale. Ask for format svg, or give it a smaller size.`
+      );
+    }
+    resvg = newResvg(source, zoom, background);
+  }
+  const rendered = resvg.render();
+  return Buffer.from(rendered.asPng()).toString('base64');
+}
+
+function newResvg(svg: string, zoom: number, background?: string): Resvg {
+  return new Resvg(svg, {
+    fitTo: { mode: 'zoom' as const, value: zoom },
     ...(background ? { background } : {}),
     font: {
       // 🔴 Always on, even when the bundled Inter was found. It used to be
@@ -120,8 +155,6 @@ export function svgToPngBase64(svg: string, background?: string): string {
       sansSerifFamily: DEFAULT_FONT_NAME,
     },
   });
-  const rendered = resvg.render();
-  return Buffer.from(rendered.asPng()).toString('base64');
 }
 
 // ---------------------------------------------------------------------------

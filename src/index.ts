@@ -366,7 +366,22 @@ tool(
           ? undefined
           : (svgBackground(svg) ??
             paletteColors[theme === 'dark' ? 'dark' : 'light'].bg);
-      const base64 = svgToPngBase64(svg, bg);
+      // svgToPngBase64 refuses an SVG too large to rasterise within its bound
+      // (diagrammo/diagrammo#2791); that is the caller's diagram, so say so.
+      let base64: string;
+      try {
+        base64 = svgToPngBase64(svg, bg);
+      } catch (e) {
+        return {
+          content: [
+            {
+              type: 'text' as const,
+              text: e instanceof Error ? e.message : String(e),
+            },
+          ],
+          isError: true,
+        };
+      }
       // Rasterising is the only path where a missing glyph is fatal — the SVG
       // branch below hands the text to a viewer that has its own fonts. Say so
       // here rather than dropping it: the image looks fine on this machine and

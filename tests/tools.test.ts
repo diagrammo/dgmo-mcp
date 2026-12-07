@@ -384,6 +384,64 @@ describe('render_diagram', () => {
     }
   });
 
+  // The width/height cap above bounds only the tool parameters. A `size` line
+  // in the diagram sized the SVG past it and Resvg rasterised whatever it was
+  // given at 2x: a 12000x12000 PNG took the process to 1.4 GB (#2791).
+  describe('bounds the PNG a size line asks for (#2791)', () => {
+    /** The PNG's own width and height, read from its IHDR chunk. */
+    async function pngSize(args: Record<string, unknown>) {
+      const res = (await client.callTool({
+        name: 'render_diagram',
+        arguments: { format: 'png', ...args },
+      })) as {
+        content: { type: string; text?: string; data?: string }[];
+        isError?: boolean;
+      };
+      const image = res.content.find((c) => c.type === 'image');
+      const text = res.content
+        .filter((c) => c.type === 'text')
+        .map((c) => c.text ?? '')
+        .join('\n');
+      if (!image?.data) return { isError: res.isError === true, text };
+      const png = Buffer.from(image.data, 'base64');
+      return {
+        isError: res.isError === true,
+        text,
+        width: png.readUInt32BE(16),
+        height: png.readUInt32BE(20),
+      };
+    }
+
+    it('draws a size line past 4096 px within 8192 px a side', async () => {
+      const r = await pngSize({
+        dgmo: 'size 4500x200\nbar Revenue\n\nNorth 850\nSouth 620',
+      });
+      expect(r.isError).toBe(false);
+      expect(r.width).toBeLessThanOrEqual(8192);
+      expect(r.height).toBeLessThanOrEqual(8192);
+      // Lowered zoom, not cropped: the whole 4500 px side is drawn, at 8192.
+      expect(r.width).toBe(8192);
+    });
+
+    it('refuses a size line that would need under half scale, drawing nothing', async () => {
+      const r = await pngSize({
+        dgmo: 'size 17000x100\nbar Revenue\n\nNorth 850\nSouth 620',
+      });
+      expect(r.isError).toBe(true);
+      expect(r.width).toBeUndefined();
+      expect(r.text).toMatch(/17000x100 px/);
+      expect(r.text).toMatch(/8192/);
+    });
+
+    it('still draws an ordinary diagram at 2x', async () => {
+      const r = await pngSize({
+        dgmo: 'size 400x300\nbar Revenue\n\nNorth 850\nSouth 620',
+      });
+      expect(r.isError).toBe(false);
+      expect([r.width, r.height]).toEqual([800, 600]);
+    });
+  });
+
   it('returns an error for an invalid diagram instead of rendering', async () => {
     const { text } = await call('render_diagram', {
       dgmo: 'flowchart',
