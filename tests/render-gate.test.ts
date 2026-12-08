@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderPipeline, inputSizeError } from '../src/render-helpers.js';
 import { assetRoots } from '../src/asset-roots.js';
+import type * as Dgmo from '@diagrammo/dgmo';
 
 const opts = { theme: 'light' as const, palette: 'slate' };
 
@@ -21,7 +22,7 @@ const opts = { theme: 'light' as const, palette: 'slate' };
 // rewrote a text it should have refused first (diagrammo/diagrammo#2798).
 const rewriteSpy = vi.hoisted(() => ({ calls: 0 }));
 vi.mock('@diagrammo/dgmo', async (importOriginal) => {
-  const real = await importOriginal<typeof import('@diagrammo/dgmo')>();
+  const real = await importOriginal<typeof Dgmo>();
   return {
     ...real,
     rewriteMathText: (content: string) => {
