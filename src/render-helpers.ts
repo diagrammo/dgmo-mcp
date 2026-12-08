@@ -238,6 +238,18 @@ export function inputSizeError(dgmo: string): string | null {
   return null;
 }
 
+/** Why a per-render highlight is refused, or null when it is one bounded line. */
+function highlightError(highlight: string | undefined): string | null {
+  if (highlight === undefined) return null;
+  if (/[\r\n]/.test(highlight)) {
+    return 'highlight must be one line; it contains a line break.';
+  }
+  if (highlight.length > MAX_LINE_CHARS) {
+    return `highlight is ${highlight.length} characters long; the limit is ${MAX_LINE_CHARS}.`;
+  }
+  return null;
+}
+
 type RenderDiagnostics = ReturnType<typeof parseDgmo>['diagnostics'];
 
 /** Discriminated on `error`: a null error guarantees a non-null svg. */
@@ -270,6 +282,14 @@ export async function renderPipeline(
   const tooLarge = inputSizeError(dgmo);
   if (tooLarge !== null) {
     return { svg: null, diagnostics: [], error: tooLarge };
+  }
+  // render() appends the highlight to the diagram as one more line, inner line
+  // breaks and all, and parses the result — text inputSizeError() never saw.
+  // Hold it to one line within the line cap, so the caps above bound what is
+  // laid out (diagrammo/diagrammo#2791).
+  const badHighlight = highlightError(opts.highlight);
+  if (badHighlight !== null) {
+    return { svg: null, diagnostics: [], error: badHighlight };
   }
   const { diagnostics } = parseDgmo(dgmo);
   // Flowcharts get an extra structural gate (orphan nodes, one-way decisions);

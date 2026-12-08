@@ -442,6 +442,20 @@ describe('render_diagram', () => {
     });
   });
 
+  it('refuses a multi-line or over-long highlight in the schema (#2791)', async () => {
+    for (const highlight of ['a\nN0 -> N1', 'a'.repeat(1001)]) {
+      const res = (await client.callTool({
+        name: 'render_diagram',
+        arguments: { dgmo: 'boxes-and-lines\na -> b', highlight },
+      })) as { content: { type: string; text?: string }[]; isError?: boolean };
+      expect(res.isError).toBe(true);
+      expect(res.content.some((c) => c.type === 'image')).toBe(false);
+      expect(res.content.some((c) => (c.text ?? '').includes('<svg'))).toBe(
+        false
+      );
+    }
+  });
+
   it('returns an error for an invalid diagram instead of rendering', async () => {
     const { text } = await call('render_diagram', {
       dgmo: 'flowchart',

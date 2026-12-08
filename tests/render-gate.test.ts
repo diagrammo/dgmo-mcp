@@ -245,4 +245,53 @@ describe('input caps in renderPipeline, before parse and layout (#1557)', () => 
       ).toBeNull();
     });
   });
+
+  // render() appends the highlight option to the diagram as a line, inner line
+  // breaks intact, and parses the result: a multi-line highlight carried a
+  // graph past every cap the dgmo argument is held to (#2791).
+  describe('holds the highlight option to one line within the line cap (#2791)', () => {
+    const small = 'boxes-and-lines\na -> b';
+    // Over MAX_GRAPH_COUNT once appended, as the audit's payload was (it was
+    // 400 edges); 160 keeps a base-side red run's layout short.
+    const edges = Array.from({ length: 160 }, (_, i) => `N${i} -> N${i + 1}`);
+
+    it('refuses a highlight carrying graph lines, before render() lays them out', async () => {
+      expect(inputSizeError([small, ...edges].join('\n'))).toMatch(
+        /the limit for this chart type is 300/
+      );
+      const r = await renderPipeline(small, {
+        ...opts,
+        highlight: ['a', ...edges].join('\n'),
+      });
+      expect(r.svg).toBeNull();
+      expect(r.error).toBe(
+        'highlight must be one line; it contains a line break.'
+      );
+    });
+
+    it('refuses a carriage return in the highlight', async () => {
+      const r = await renderPipeline(small, { ...opts, highlight: 'a\rb' });
+      expect(r.svg).toBeNull();
+      expect(r.error).toMatch(/^highlight must be one line/);
+    });
+
+    it('refuses a highlight past the line cap', async () => {
+      const r = await renderPipeline(small, {
+        ...opts,
+        highlight: 'a'.repeat(1001),
+      });
+      expect(r.svg).toBeNull();
+      expect(r.error).toBe(
+        'highlight is 1001 characters long; the limit is 1000.'
+      );
+    });
+
+    it('still draws a one-line highlight, and none', async () => {
+      for (const highlight of ['a', 'none', 'a'.repeat(1000)]) {
+        const r = await renderPipeline(small, { ...opts, highlight });
+        expect(r.error).toBeNull();
+        expect(r.svg).toContain('<svg');
+      }
+    });
+  });
 });

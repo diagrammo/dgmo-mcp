@@ -262,6 +262,11 @@ export function transportMode(): 'stdio' | 'http' {
 // and take the process's memory with it (diagrammo/diagrammo#1501).
 const MAX_CANVAS_PX = 4096;
 
+// The longest per-render highlight: render_diagram's copy of the line cap
+// (MAX_LINE_CHARS in render-helpers.ts), so the schema refuses what
+// renderPipeline would.
+const MAX_HIGHLIGHT_CHARS = 1000;
+
 tool(
   'render_diagram',
   'Render DGMO markup to SVG or PNG. Returns SVG text or base64 PNG image. When format is "png", also saves the image to a temp file and returns the path. For DGMO syntax call get_language_reference.',
@@ -280,8 +285,13 @@ tool(
       .describe(
         "Color palette (slate, atlas, blueprint, tidewater, nord, catppuccin, tokyo-night). Given, it beats the diagram's own palette line; omitted, the diagram's own palette is used, else slate."
       ),
+    // One line within renderPipeline's line cap, which enforces the same
+    // bound for every caller: render() appends this as a diagram line
+    // (diagrammo/diagrammo#2791).
     highlight: z
       .string()
+      .max(MAX_HIGHLIGHT_CHARS)
+      .regex(/^[^\r\n]*$/, 'highlight must be one line')
       .optional()
       .describe(
         "Story view for this render only: the element names to emphasise. Given, it replaces the diagram's own highlight line; 'none' clears it. Omitted, the diagram's own line is used. Which elements a name matches: get_language_reference."
