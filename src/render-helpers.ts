@@ -217,12 +217,34 @@ const GRAPH_LAYOUT_TYPES = new Set([
 // (diagrammo/diagrammo#2813).
 const MAX_EXTRA_VALUES = 1000;
 
+// A thousands group the library reads as one value (`1,000`, `-12,345.5`);
+// any other comma separates values, as boxplot and histogram rows read them.
+const THOUSANDS_GROUP = /^[-+−]?\d{1,3}(?:,\d{3})+(?:\.\d+)?%?$/;
+
+/**
+ * The data values one line could carry. Spaces separate values, and so do
+ * commas outside a thousands group (boxplot and histogram rows accept
+ * `1,2,3`). Over-counting refuses early.
+ */
+function countValues(line: string): number {
+  let n = 0;
+  for (const raw of line.split(/\s+/)) {
+    const tok = raw.replace(/^,+|,+$/g, '');
+    if (tok === '') continue;
+    if (THOUSANDS_GROUP.test(tok)) {
+      n += 1;
+      continue;
+    }
+    for (const piece of tok.split(',')) if (isValueToken(piece)) n += 1;
+  }
+  return n;
+}
+
 /**
  * True when a token could be a data value: every value the library reads is a
- * whitespace-separated token that is a finite number once a trailing `%` and
- * its `,` or `_` digit groups are dropped and a true minus (U+2212, which the
- * dot and waterfall parsers read as a sign) is made `-`. Over-counting refuses
- * early.
+ * token that is a finite number once a trailing `%` and its `,` or `_` digit
+ * groups are dropped and a true minus (U+2212, which the dot and waterfall
+ * parsers read as a sign) is made `-`.
  */
 function isValueToken(tok: string): boolean {
   const body = (tok.endsWith('%') ? tok.slice(0, -1) : tok)
@@ -268,7 +290,7 @@ function countError(text: string): { error: string } | { count: number } {
         error: `The diagram has more than ${MAX_NODES_AND_EDGES} nodes and edges (counted to line ${i + 1}). Split it into smaller diagrams.`,
       };
     }
-    const values = trimmed.split(/\s+/).filter(isValueToken).length;
+    const values = countValues(trimmed);
     extraValues += Math.max(0, values - 1);
     if (extraValues > MAX_EXTRA_VALUES) {
       return {
