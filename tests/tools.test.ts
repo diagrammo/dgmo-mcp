@@ -114,6 +114,20 @@ describe('validate_diagram', () => {
     expect(text.toLowerCase()).toMatch(/error|invalid|no nodes|found/);
   });
 
+  it("refuses a text past the render gate's whole-text cap (#2793)", async () => {
+    // Lines of '[' with no ']' and a bare `->`: inference over the whole text is
+    // quadratic in its length, so the cap must refuse it first.
+    const dgmo = [
+      ...Array.from({ length: 222 }, () => 'a ['.repeat(300)),
+      '->',
+    ].join('\n');
+    const { text, isError } = await call('validate_diagram', { dgmo });
+    expect(isError).toBe(true);
+    expect(text).toBe(
+      'The diagram is 200024 characters long; the limit is 50000. Split it into smaller diagrams.'
+    );
+  });
+
   it("refuses a line past the render gate's length cap (#1557)", async () => {
     const { text, isError } = await call('validate_diagram', {
       dgmo: `flowchart\n(a) -> (b) ${'['.repeat(5000)}`,

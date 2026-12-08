@@ -46,6 +46,7 @@ import {
   fontCoverageWarning,
   svgBackground,
   inputSizeError,
+  textLengthError,
 } from './render-helpers.js';
 export { renderPipeline } from './render-helpers.js';
 import { validateFlowchartStructure } from './flowchart-structure.js';
@@ -1453,8 +1454,13 @@ tool(
     openWorldHint: true,
     idempotentHint: true,
   },
-  async ({ space_id, title, dgmo, folder }) =>
-    withSpace(space_id, async (target) =>
+  async ({ space_id, title, dgmo, folder }) => {
+    // putSpaceDiagram reads the chart type from the text, which infers it from
+    // the whole text when no line names it: hold it to the render gate's
+    // length cap first (diagrammo/diagrammo#2793).
+    const tooLong = textLengthError(dgmo);
+    if (tooLong !== null) return errorResult(tooLong);
+    return withSpace(space_id, async (target) =>
       jsonResult(
         await putSpaceDiagram(target, {
           source: dgmo,
@@ -1462,7 +1468,8 @@ tool(
           ...(folder === undefined ? {} : { folder }),
         })
       )
-    )
+    );
+  }
 );
 
 tool(

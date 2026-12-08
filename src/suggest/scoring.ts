@@ -407,21 +407,38 @@ export function createSuggester(
   /** The phrase naming each type the prompt names (`id → "block diagram"`). */
   function namedTypes(promptTokens: readonly string[]): Map<string, string> {
     const named = new Map<string, string>();
+    // The types whose phrases start before each token and run over it. Found
+    // once a prompt, on the first name occurrence: scanning the prompt for
+    // every phrase again at every occurrence made a prompt repeating a name
+    // quadratic (diagrammo/diagrammo#2793).
+    let coveredBy: Map<number, Set<string>> | undefined;
+    const shadowersAt = (start: number): ReadonlySet<string> | undefined => {
+      if (coveredBy === undefined) {
+        coveredBy = new Map();
+        for (const other of shadowPhrases)
+          for (const phrase of other.phrases)
+            for (const s of contiguousStarts(promptTokens, phrase))
+              for (let at = s + 1; at < s + phrase.length; at++) {
+                let ids = coveredBy.get(at);
+                if (ids === undefined) coveredBy.set(at, (ids = new Set()));
+                ids.add(other.id);
+              }
+      }
+      return coveredBy.get(start);
+    };
     for (const type of REGISTRY) {
       const name = normalize(type.id);
       for (const noun of NAMING_NOUNS) {
+        if (named.has(type.id)) break;
         for (const start of contiguousStarts(promptTokens, [...name, noun])) {
-          const shadowed = shadowPhrases.some(
-            (other) =>
-              other.id !== type.id &&
-              other.phrases.some((phrase) =>
-                contiguousStarts(promptTokens, phrase).some(
-                  (s) => s < start && s + phrase.length > start
-                )
-              )
-          );
-          if (!shadowed && !named.has(type.id))
+          const shadowers = shadowersAt(start);
+          const shadowed =
+            shadowers !== undefined &&
+            [...shadowers].some((id) => id !== type.id);
+          if (!shadowed) {
             named.set(type.id, [...name, noun].join(' '));
+            break;
+          }
         }
       }
     }

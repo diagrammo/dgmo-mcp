@@ -295,3 +295,43 @@ describe('input caps in renderPipeline, before parse and layout (#1557)', () => 
     });
   });
 });
+
+// The payload of diagrammo/diagrammo#2793: no line names the chart type, so
+// reading it infers one from the whole text, and lines of '[' with no ']' plus a
+// bare `->` make that inference quadratic in the text's length. Each line is
+// within the line cap and the whole is within the node and edge cap.
+const unclosed = (lines: number) =>
+  [...Array.from({ length: lines }, () => 'a ['.repeat(300)), '->'].join('\n');
+
+/** A text of exactly `total` characters that every other cap lets through. */
+const textOf = (total: number) => {
+  const lines = ['pie'];
+  let length = 3;
+  while (length < total) {
+    const n = Math.min(999, total - length - 1);
+    lines.push('x'.repeat(n));
+    length += n + 1;
+  }
+  return lines.join('\n');
+};
+
+describe('holds the whole text to a length cap before reading its chart type (#2793)', () => {
+  it('refuses the inference payload before inferring anything', async () => {
+    const src = unclosed(222);
+    expect(src.length).toBe(200_024);
+    expect(inputSizeError(src)).toBe(
+      'The diagram is 200024 characters long; the limit is 50000. Split it into smaller diagrams.'
+    );
+    const r = await renderPipeline(src, opts);
+    expect(r.svg).toBeNull();
+    expect(r.error).toMatch(/^The diagram is 200024 characters long/);
+  });
+
+  it('accepts a text at the cap, and refuses one character more', () => {
+    expect(textOf(50_000).length).toBe(50_000);
+    expect(inputSizeError(textOf(50_000))).toBeNull();
+    expect(inputSizeError(textOf(50_001))).toBe(
+      'The diagram is 50001 characters long; the limit is 50000. Split it into smaller diagrams.'
+    );
+  });
+});

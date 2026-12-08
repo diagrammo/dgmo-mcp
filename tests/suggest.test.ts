@@ -329,3 +329,33 @@ describe('selection accuracy — natural language', () => {
     });
   }
 });
+
+describe('a prompt repeating a type name costs time in proportion to its length (#2793)', () => {
+  // Each occurrence of '<type> <noun>' used to rescan the whole prompt for
+  // every other type's phrases, so four times the prompt took about fourteen
+  // times as long. Compared as a ratio of the fastest of several runs, never
+  // against a wall-clock deadline. A fresh prompt each run, since the names a
+  // prompt holds are kept for the next call with the same prompt.
+  const fastest = (chars: number) => {
+    let best = Infinity;
+    for (let run = 0; run < 5; run++) {
+      const prompt = `run ${run} ${chars} ${'er chart '.repeat(chars / 9)}`;
+      const t = performance.now();
+      suggestChartTypes(prompt.slice(0, chars));
+      best = Math.min(best, performance.now() - t);
+    }
+    return best;
+  };
+
+  it('four times the prompt takes under eight times as long', () => {
+    fastest(1250); // warm the scorer's tables
+    const ratio = fastest(5000) / fastest(1250);
+    expect(ratio).toBeLessThan(8);
+  });
+
+  it('still names a repeated type', () => {
+    expect(suggestChartTypes('er chart '.repeat(555)).ranked[0]?.type.id).toBe(
+      'er'
+    );
+  });
+});

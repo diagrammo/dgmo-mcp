@@ -205,8 +205,28 @@ const GRAPH_LAYOUT_TYPES = new Set([
   'state',
 ]);
 
+// The longest text accepted, in characters. Reading the chart type infers it
+// from the whole text when no line names it, and the inlined library's
+// inference is quadratic in the text's length (looksLikeFlowchart's
+// /\[[^\]]+\]/ over many '[' with no ']'), while the line and node caps above
+// still let about 2 MB through. Measured 2026-12-07 on lines of 300 unclosed
+// '[' and a bare `->`, through inputSizeError before this cap: 0.44 s at
+// 25,230 characters, 1.8 s at 50,458 and 6.9 s at 100,013
+// (diagrammo/diagrammo#2793). The gallery's longest fixture is 5,649; this is
+// 2,000 lines of 25.
+const MAX_TEXT_CHARS = 50_000;
+
+/** Why a text is too long to read a chart type from, or null when it is not. */
+export function textLengthError(dgmo: string): string | null {
+  if (dgmo.length <= MAX_TEXT_CHARS) return null;
+  return `The diagram is ${dgmo.length} characters long; the limit is ${MAX_TEXT_CHARS}. Split it into smaller diagrams.`;
+}
+
 /** Why a diagram is too large to lay out, or null when it is within the caps. */
 export function inputSizeError(dgmo: string): string | null {
+  // First, before any scan of the text: every cap below is per line or counted.
+  const tooLong = textLengthError(dgmo);
+  if (tooLong !== null) return tooLong;
   let count = 0;
   const lines = dgmo.split('\n');
   for (let i = 0; i < lines.length; i++) {

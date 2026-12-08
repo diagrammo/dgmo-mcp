@@ -247,6 +247,26 @@ describe('space tools', () => {
     }
   );
 
+  it('put_space_diagram refuses a text past the length cap and sends nothing (#2793)', async () => {
+    // Writing a diagram reads its chart type, which infers one from the whole
+    // text; lines of '[' with no ']' and a bare `->` make that quadratic.
+    vi.stubEnv('DGMO_API_KEY', KEY);
+    const requests = mockCloud({});
+    const r = await call('put_space_diagram', {
+      space_id: 's-1',
+      title: 'System',
+      dgmo: [
+        ...Array.from({ length: 222 }, () => 'a ['.repeat(300)),
+        '->',
+      ].join('\n'),
+    });
+    expect(r.isError).toBe(true);
+    expect(r.text).toBe(
+      'The diagram is 200024 characters long; the limit is 50000. Split it into smaller diagrams.'
+    );
+    expect(requests).toEqual([]);
+  });
+
   it('a title with no match is a 404 error result', async () => {
     vi.stubEnv('DGMO_API_KEY', KEY);
     mockCloud({ 'GET /spaces/s-1/contents': { status: 200, body: contents } });
