@@ -144,17 +144,25 @@ function sliceWithColorRule(content: string, chartType: string): string | null {
     : section;
 }
 
+// The temp directory is shared with every other user of the machine, and a
+// file created with no mode gets 0666 less the umask — readable by them all
+// under the usual 022. The output holds the caller's diagram (and, in HTML, its
+// source), so it is created owner-only, and 'wx' refuses a path that already
+// exists rather than writing through whatever sits there
+// (diagrammo/diagrammo#2794).
+const TEMP_FILE_OPTIONS = { mode: 0o600, flag: 'wx' } as const;
+
 /** Write HTML to a temp file and return the path. */
 function writeTempHtml(html: string, prefix: string): string {
   const filePath = join(tmpdir(), `${prefix}-${randomUUID()}.html`);
-  writeFileSync(filePath, html, 'utf-8');
+  writeFileSync(filePath, html, { ...TEMP_FILE_OPTIONS, encoding: 'utf-8' });
   return filePath;
 }
 
 /** Write PNG buffer to a temp file and return the path. */
 function writeTempPng(base64: string): string {
   const filePath = join(tmpdir(), `dgmo-render-${randomUUID()}.png`);
-  writeFileSync(filePath, Buffer.from(base64, 'base64'));
+  writeFileSync(filePath, Buffer.from(base64, 'base64'), TEMP_FILE_OPTIONS);
   return filePath;
 }
 
