@@ -220,13 +220,14 @@ const MAX_EXTRA_VALUES = 1000;
 /**
  * True when a token could be a data value: every value the library reads is a
  * whitespace-separated token that is a finite number once a trailing `%` and
- * its `,` or `_` digit groups are dropped. Over-counting refuses early.
+ * its `,` or `_` digit groups are dropped and a true minus (U+2212, which the
+ * dot and waterfall parsers read as a sign) is made `-`. Over-counting refuses
+ * early.
  */
 function isValueToken(tok: string): boolean {
-  const body = (tok.endsWith('%') ? tok.slice(0, -1) : tok).replace(
-    /[,_]/g,
-    ''
-  );
+  const body = (tok.endsWith('%') ? tok.slice(0, -1) : tok)
+    .replace(/[,_]/g, '')
+    .replace(/−/g, '-');
   return body !== '' && Number.isFinite(Number(body));
 }
 
