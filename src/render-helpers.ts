@@ -206,6 +206,30 @@ const GRAPH_LAYOUT_TYPES = new Set([
   'state',
 ]);
 
+// The most data values accepted past the first on each line. A data row is
+// one line however many values it holds, so the node-and-edge estimate counted
+// a 400-value row as 1, and `line` draws a point, a label and a hover target
+// for every value of every series. Measured 2026-12-07 through renderPipeline
+// on a `line` with as many declared series as values a row: 8,000 values took
+// 9-15 s and drew 2.5-2.8 MB of SVG; 2,000 took 1.7-6.1 s; 1,000 (2 rows of
+// 499, 10 of 100, 20 of 50, 40 of 25) took 0.5-2.0 s. radar and dot are
+// cheaper per value. The gallery's highest is line-dense's, 240
+// (diagrammo/diagrammo#2813).
+const MAX_EXTRA_VALUES = 1000;
+
+/**
+ * True when a token could be a data value: every value the library reads is a
+ * whitespace-separated token that is a finite number once a trailing `%` and
+ * its `,` or `_` digit groups are dropped. Over-counting refuses early.
+ */
+function isValueToken(tok: string): boolean {
+  const body = (tok.endsWith('%') ? tok.slice(0, -1) : tok).replace(
+    /[,_]/g,
+    ''
+  );
+  return body !== '' && Number.isFinite(Number(body));
+}
+
 // The longest text accepted, in characters. Reading the chart type infers it
 // from the whole text when no line names it, and the inlined library's
 // inference is quadratic in the text's length (looksLikeFlowchart's
@@ -223,9 +247,10 @@ export function textLengthError(dgmo: string): string | null {
   return `The diagram is ${dgmo.length} characters long; the limit is ${MAX_TEXT_CHARS}. Split it into smaller diagrams.`;
 }
 
-/** The node-and-edge estimate of one text, or why a line or the total is over its cap. */
+/** The node-and-edge estimate of one text, or why a line, the total or its data values are over a cap. */
 function countError(text: string): { error: string } | { count: number } {
   let count = 0;
+  let extraValues = 0;
   const lines = text.split('\n');
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i];
@@ -234,11 +259,19 @@ function countError(text: string): { error: string } | { count: number } {
         error: `Line ${i + 1} is ${line.length} characters long; the limit is ${MAX_LINE_CHARS}. Split it or shorten it.`,
       };
     }
-    if (line.trim() === '') continue;
+    const trimmed = line.trim();
+    if (trimmed === '') continue;
     count += 1 + (line.match(EDGE_CONNECTOR)?.length ?? 0);
     if (count > MAX_NODES_AND_EDGES) {
       return {
         error: `The diagram has more than ${MAX_NODES_AND_EDGES} nodes and edges (counted to line ${i + 1}). Split it into smaller diagrams.`,
+      };
+    }
+    const values = trimmed.split(/\s+/).filter(isValueToken).length;
+    extraValues += Math.max(0, values - 1);
+    if (extraValues > MAX_EXTRA_VALUES) {
+      return {
+        error: `The diagram has more than ${MAX_EXTRA_VALUES} data values past the first on each row (counted to line ${i + 1}). Split it into smaller charts or chart fewer series.`,
       };
     }
   }

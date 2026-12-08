@@ -98,6 +98,21 @@ describe('check_app_installed', () => {
   });
 });
 
+// A line chart of 20 rows of 400 values under 400 declared series: one line a
+// row passed the render gate and took 9-15 s to draw (diagrammo/diagrammo#2813).
+const MANY_VALUES = [
+  'line',
+  'series',
+  ...Array.from({ length: 400 }, (_, s) => `  s${s}`),
+  ...Array.from(
+    { length: 20 },
+    (_, r) =>
+      `r${r} ${Array.from({ length: 400 }, (_, v) => ((v + r) % 9) + 1).join(' ')}`
+  ),
+].join('\n');
+const MANY_VALUES_REFUSAL =
+  'The diagram has more than 1000 data values past the first on each row (counted to line 405). Split it into smaller charts or chart fewer series.';
+
 describe('validate_diagram', () => {
   it('passes a valid diagram', async () => {
     const { text, isError } = await call('validate_diagram', {
@@ -126,6 +141,14 @@ describe('validate_diagram', () => {
     expect(text).toBe(
       'The diagram is 200024 characters long; the limit is 50000. Split it into smaller diagrams.'
     );
+  });
+
+  it('refuses a line chart whose rows carry too many values (#2813)', async () => {
+    const { text, isError } = await call('validate_diagram', {
+      dgmo: MANY_VALUES,
+    });
+    expect(isError).toBe(true);
+    expect(text).toBe(MANY_VALUES_REFUSAL);
   });
 
   it("refuses a line past the render gate's length cap (#1557)", async () => {
@@ -384,6 +407,17 @@ describe('render_diagram', () => {
     });
     expect(isError).toBe(false);
     expect(text).toMatch(/<svg/);
+  });
+
+  it('refuses a line chart whose rows carry too many values, drawing nothing (#2813)', async () => {
+    for (const format of ['svg', 'png']) {
+      const { text, isError } = await call('render_diagram', {
+        dgmo: MANY_VALUES,
+        format,
+      });
+      expect(isError).toBe(true);
+      expect(text).toBe(MANY_VALUES_REFUSAL);
+    }
   });
 
   it('refuses a canvas side past the cap before rasterising it (#1501)', async () => {

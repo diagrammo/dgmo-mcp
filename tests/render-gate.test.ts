@@ -14,6 +14,7 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderPipeline, inputSizeError } from '../src/render-helpers.js';
 import { assetRoots } from '../src/asset-roots.js';
+import { parseDataRowValues } from '@diagrammo/dgmo/advanced';
 import type * as Dgmo from '@diagrammo/dgmo';
 
 const opts = { theme: 'light' as const, palette: 'slate' };
@@ -432,5 +433,66 @@ describe('holds every cap on the math-rewritten text too (#2798)', () => {
     const r = await renderPipeline(src, opts);
     expect(r.error).toBeNull();
     expect(r.svg).toContain('<svg');
+  });
+});
+
+// The payload of diagrammo/diagrammo#2813: a data row is one line however many
+// values it holds, and `line` draws every value of every series. Twenty rows
+// of 400 values under 400 declared series passed every cap and took 9-15 s.
+function manyValues(rows: number, values: number): string {
+  return [
+    'line',
+    'series',
+    ...Array.from({ length: values }, (_, s) => `  s${s}`),
+    ...Array.from(
+      { length: rows },
+      (_, r) =>
+        `r${r} ${Array.from({ length: values }, (_, v) => ((v + r) % 9) + 1).join(' ')}`
+    ),
+  ].join('\n');
+}
+
+// The ways a data row writes one value: sign, decimal, exponent, hex and both
+// digit-group separators. (A marimekko row's `40%` counts too.)
+const VALUE_FORMS = ['1', '-2.5', '+3', '.5', '1e3', '0x10', '1,000', '1_000'];
+const formsRow = (n: number) =>
+  `r ${Array.from({ length: n }, (_, i) => VALUE_FORMS[i % VALUE_FORMS.length]).join(' ')}`;
+
+describe('holds the data values a row carries to a cap (#2813)', () => {
+  it('refuses the many-series line chart before render', async () => {
+    const src = manyValues(20, 400);
+    // 399 values past the first a row: the third row passes 1000, on line
+    // 1 (type) + 1 (series) + 400 (names) + 3.
+    const expected =
+      'The diagram has more than 1000 data values past the first on each row (counted to line 405). Split it into smaller charts or chart fewer series.';
+    expect(inputSizeError(src)).toBe(expected);
+    const r = await renderPipeline(src, opts);
+    expect(r.svg).toBeNull();
+    expect(r.error).toBe(expected);
+  });
+
+  it('counts every value form the library reads', () => {
+    const parsed = parseDataRowValues(formsRow(VALUE_FORMS.length), {
+      multiValue: true,
+    });
+    expect(parsed?.values.length).toBe(VALUE_FORMS.length);
+  });
+
+  it('accepts 1000 values past the first on each row, and refuses 1001', () => {
+    // Ten rows of 101 values: 100 past the first each.
+    const rows = Array.from({ length: 10 }, () => formsRow(101));
+    expect(inputSizeError(['line', ...rows].join('\n'))).toBeNull();
+    expect(inputSizeError(['line', ...rows, formsRow(2)].join('\n'))).toBe(
+      'The diagram has more than 1000 data values past the first on each row (counted to line 12). Split it into smaller charts or chart fewer series.'
+    );
+  });
+
+  it('does not count a word, a date or a duration as a value', () => {
+    const row = `r ${'Q1 2024-01-01 10d v2.0 '.repeat(40).trim()}`;
+    expect(
+      inputSizeError(
+        ['line', ...Array.from({ length: 20 }, () => row)].join('\n')
+      )
+    ).toBeNull();
   });
 });
