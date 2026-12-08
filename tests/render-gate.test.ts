@@ -504,6 +504,28 @@ describe('holds the data values a row carries to a cap (#2813)', () => {
     );
   });
 
+  it('counts comma-joined values, as boxplot and histogram rows read them', () => {
+    // `boxplot` with `points` draws every value; a row may join them with
+    // commas. Twenty rows of 60 comma-joined values: 59 past the first each.
+    const row = Array.from({ length: 60 }, (_, v) => (v % 9) + 1).join(',');
+    const src = [
+      'boxplot',
+      'points',
+      ...Array.from({ length: 20 }, () => row),
+    ].join('\n');
+    // 59 a row: the 17th row (line 19) passes 1000.
+    expect(inputSizeError(src)).toBe(
+      'The diagram has more than 1000 data values past the first on each row (counted to line 19). Split it into smaller charts or chart fewer series.'
+    );
+    // A thousands group is still one value, as the library reads it.
+    const groups = `r ${Array.from({ length: 101 }, () => '1,000').join(' ')}`;
+    expect(
+      inputSizeError(
+        ['line', ...Array.from({ length: 10 }, () => groups)].join('\n')
+      )
+    ).toBeNull();
+  });
+
   it('does not count a word, a date or a duration as a value', () => {
     const row = `r ${'Q1 2024-01-01 10d v2.0 '.repeat(40).trim()}`;
     expect(
