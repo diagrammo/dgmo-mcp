@@ -45,6 +45,22 @@ describe('workflow action pins', () => {
     expect(unpinned).toEqual([]);
   });
 
+  // Majors Dependabot leaves for a person: a pin must not slide back below the
+  // one taken by hand (diagrammo/diagrammo#2802).
+  it.each([
+    ['actions/checkout', 7],
+    ['actions/setup-node', 7],
+  ])('runs %s at major %i or later in every workflow', (action, minimum) => {
+    const pins = uses.filter(({ text }) => text.includes(`${action}@`));
+    expect(pins.length).toBeGreaterThan(0);
+    const older = pins
+      .filter(
+        ({ text }) => !(Number(/#\s*v(\d+)\./.exec(text)?.[1]) >= minimum)
+      )
+      .map(({ file, line, text }) => `${file}:${line} ${text.trim()}`);
+    expect(older).toEqual([]);
+  });
+
   it('has Dependabot keep the github-actions pins current', () => {
     const config = readFileSync(resolve(github, 'dependabot.yml'), 'utf8');
     expect(config).toMatch(/package-ecosystem:\s*['"]?github-actions['"]?/);
