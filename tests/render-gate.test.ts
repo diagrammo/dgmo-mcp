@@ -487,6 +487,23 @@ describe('holds the data values a row carries to a cap (#2813)', () => {
     );
   });
 
+  it('counts a true-minus value, as the dot and waterfall parsers read it', () => {
+    // A dot chart of 300 series and 50 rows of `−1` (U+2212): 15,000 values
+    // the dot parser reads, none of them a JavaScript number as written.
+    const src = [
+      'dot',
+      'series',
+      ...Array.from({ length: 300 }, (_, s) => `  s${s}`),
+      ...Array.from(
+        { length: 50 },
+        (_, r) => `r${r} ${Array.from({ length: 300 }, () => '−1').join(' ')}`
+      ),
+    ].join('\n');
+    expect(inputSizeError(src)).toBe(
+      'The diagram has more than 1000 data values past the first on each row (counted to line 306). Split it into smaller charts or chart fewer series.'
+    );
+  });
+
   it('does not count a word, a date or a duration as a value', () => {
     const row = `r ${'Q1 2024-01-01 10d v2.0 '.repeat(40).trim()}`;
     expect(
