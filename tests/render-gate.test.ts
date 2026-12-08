@@ -335,3 +335,66 @@ describe('holds the whole text to a length cap before reading its chart type (#2
     );
   });
 });
+
+// The payloads of diagrammo/diagrammo#2798: the library rewrites `$...$` math
+// before it parses, and render() lays out text rewritten twice, so connectors
+// and a chart type's name the raw text does not show appear after the gate.
+describe('holds every cap on the math-rewritten text too (#2798)', () => {
+  // `-$^{}$>` is `->` after one rewrite; the escaped span is still literal
+  // after one and becomes `->` after the second.
+  const HIDDEN = '-$^{}$>';
+  const TWO_PASS = '$^{}-\\$\\_\\{\\}\\$>$';
+  const graph = (header: string, connector: string, edges: number) =>
+    [
+      header,
+      ...Array.from(
+        { length: edges },
+        (_, i) => `N${i} ${connector} N${i + 1}`
+      ),
+    ].join('\n');
+
+  it('refuses connectors hidden in a math span, before renderPipeline lays them out', async () => {
+    const src = graph('boxes-and-lines', HIDDEN, 160);
+    expect(inputSizeError(src)).toBe(
+      'The boxes-and-lines diagram has 321 nodes and edges; the limit for this chart type is 300. Split it into smaller diagrams.'
+    );
+    const r = await renderPipeline(src, opts);
+    expect(r.svg).toBeNull();
+    expect(r.error).toMatch(/^The boxes-and-lines diagram has 321 nodes/);
+  });
+
+  it('refuses a chart-type header split by a math span', () => {
+    expect(inputSizeError(graph('flow$^{}$chart', HIDDEN, 160))).toBe(
+      'The flowchart diagram has 321 nodes and edges; the limit for this chart type is 300. Split it into smaller diagrams.'
+    );
+  });
+
+  it('refuses connectors that only the second rewrite reveals', async () => {
+    const src = graph('boxes-and-lines', TWO_PASS, 160);
+    expect(src).not.toMatch(/->/);
+    expect(inputSizeError(src)).toBe(
+      'The boxes-and-lines diagram has 321 nodes and edges; the limit for this chart type is 300. Split it into smaller diagrams.'
+    );
+    const r = await renderPipeline(src, opts);
+    expect(r.svg).toBeNull();
+    expect(r.error).toMatch(/^The boxes-and-lines diagram has 321 nodes/);
+  });
+
+  it('holds the node-and-edge cap on the rewritten text in any chart type', () => {
+    const src = [
+      'sequence',
+      ...Array.from({ length: 1100 }, () => `A ${HIDDEN} B`),
+    ].join('\n');
+    expect(inputSizeError(src)).toMatch(
+      /^The diagram has more than 2000 nodes and edges \(counted to line \d+\)\./
+    );
+  });
+
+  it('still passes a small diagram with math in it', async () => {
+    const src = 'boxes-and-lines\na -$^{}$> b\n$x^2$ -> c';
+    expect(inputSizeError(src)).toBeNull();
+    const r = await renderPipeline(src, opts);
+    expect(r.error).toBeNull();
+    expect(r.svg).toContain('<svg');
+  });
+});

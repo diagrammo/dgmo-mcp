@@ -22,6 +22,7 @@ import {
   type FontCoverage,
 } from '@diagrammo/dgmo/advanced';
 import { validateFlowchartStructure } from './flowchart-structure.js';
+import { rewriteMathText } from '@diagrammo/dgmo';
 import { Resvg } from '@resvg/resvg-js';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -222,24 +223,52 @@ export function textLengthError(dgmo: string): string | null {
   return `The diagram is ${dgmo.length} characters long; the limit is ${MAX_TEXT_CHARS}. Split it into smaller diagrams.`;
 }
 
+/** The node-and-edge estimate of one text, or why a line or the total is over its cap. */
+function countError(text: string): { error: string } | { count: number } {
+  let count = 0;
+  const lines = text.split('\n');
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    if (line.length > MAX_LINE_CHARS) {
+      return {
+        error: `Line ${i + 1} is ${line.length} characters long; the limit is ${MAX_LINE_CHARS}. Split it or shorten it.`,
+      };
+    }
+    if (line.trim() === '') continue;
+    count += 1 + (line.match(EDGE_CONNECTOR)?.length ?? 0);
+    if (count > MAX_NODES_AND_EDGES) {
+      return {
+        error: `The diagram has more than ${MAX_NODES_AND_EDGES} nodes and edges (counted to line ${i + 1}). Split it into smaller diagrams.`,
+      };
+    }
+  }
+  return { count };
+}
+
 /** Why a diagram is too large to lay out, or null when it is within the caps. */
 export function inputSizeError(dgmo: string): string | null {
   // First, before any scan of the text: every cap below is per line or counted.
   const tooLong = textLengthError(dgmo);
   if (tooLong !== null) return tooLong;
+  // The library rewrites `$...$` math before it parses, and render() lays out
+  // text rewritten twice; the inlined rewrite is not idempotent, so an escaped
+  // span survives the first pass and becomes math in the second. Either pass
+  // can turn text the raw count misses into connectors (`-$^{}$>` is `->`) or
+  // into a chart type's name. So every cap holds on the raw text, on the text
+  // rewritten once (what parseDgmo parses) and twice (what render() lays out)
+  // (diagrammo/diagrammo#2798). Revisit the pass count when the inlined
+  // library is upgraded.
+  const once = rewriteMathText(dgmo).content;
+  const twice = rewriteMathText(once).content;
   let count = 0;
-  const lines = dgmo.split('\n');
-  for (let i = 0; i < lines.length; i++) {
-    const line = lines[i];
-    if (line.length > MAX_LINE_CHARS) {
-      return `Line ${i + 1} is ${line.length} characters long; the limit is ${MAX_LINE_CHARS}. Split it or shorten it.`;
-    }
-    if (line.trim() === '') continue;
-    count += 1 + (line.match(EDGE_CONNECTOR)?.length ?? 0);
-    if (count > MAX_NODES_AND_EDGES) {
-      return `The diagram has more than ${MAX_NODES_AND_EDGES} nodes and edges (counted to line ${i + 1}). Split it into smaller diagrams.`;
-    }
+  for (const text of [dgmo, once, twice]) {
+    const longer = textLengthError(text);
+    if (longer !== null) return longer;
+    const counted = countError(text);
+    if ('error' in counted) return counted.error;
+    count = Math.max(count, counted.count);
   }
+  if (count <= MAX_GRAPH_COUNT) return null;
   // Only once every line and the total are within their caps, so the parse is
   // bounded. Take the type from parseDgmo itself, the preprocessing render()
   // lays out from: it lifts the leading `palette`, `size` and `aspect` lines
@@ -247,13 +276,13 @@ export function inputSizeError(dgmo: string): string | null {
   // time — a leading palette line (diagrammo/diagrammo#1663), then a leading
   // size or aspect line (diagrammo/diagrammo#2791) hid the type, inference
   // took the arrows for a sequence, and a dagre graph skipped MAX_GRAPH_COUNT.
-  const chartType = parseDgmo(dgmo).chartType;
-  if (
-    count > MAX_GRAPH_COUNT &&
-    chartType &&
-    GRAPH_LAYOUT_TYPES.has(chartType)
-  ) {
-    return `The ${chartType} diagram has ${count} nodes and edges; the limit for this chart type is ${MAX_GRAPH_COUNT}. Split it into smaller diagrams.`;
+  // parseDgmo rewrites the math itself, so the raw text gives the type after
+  // one rewrite and `once` the type after two, the text render() lays out.
+  for (const text of [dgmo, once]) {
+    const chartType = parseDgmo(text).chartType;
+    if (chartType && GRAPH_LAYOUT_TYPES.has(chartType)) {
+      return `The ${chartType} diagram has ${count} nodes and edges; the limit for this chart type is ${MAX_GRAPH_COUNT}. Split it into smaller diagrams.`;
+    }
   }
   return null;
 }
