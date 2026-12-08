@@ -390,6 +390,25 @@ describe('holds every cap on the math-rewritten text too (#2798)', () => {
     );
   });
 
+  // The rewrite scans each line quadratically and recurses per nested `^{`,
+  // so the raw line cap must refuse these before any rewrite runs.
+  it('refuses an over-long line of math openers by the line cap, before rewriting it', () => {
+    const src = 'boxes-and-lines\n' + '$1'.repeat(24_990);
+    const started = Date.now();
+    expect(inputSizeError(src)).toBe(
+      'Line 2 is 49980 characters long; the limit is 1000. Split it or shorten it.'
+    );
+    expect(Date.now() - started).toBeLessThan(500);
+  });
+
+  it('refuses a deeply nested math line by the line cap, without throwing', () => {
+    const src = '$' + '^{'.repeat(12_000) + '1' + '}'.repeat(12_000) + '$';
+    expect(() => inputSizeError(src)).not.toThrow();
+    expect(inputSizeError(src)).toBe(
+      `Line 1 is ${src.length} characters long; the limit is 1000. Split it or shorten it.`
+    );
+  });
+
   it('still passes a small diagram with math in it', async () => {
     const src = 'boxes-and-lines\na -$^{}$> b\n$x^2$ -> c';
     expect(inputSizeError(src)).toBeNull();

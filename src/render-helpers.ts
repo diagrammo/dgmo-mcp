@@ -258,12 +258,19 @@ export function inputSizeError(dgmo: string): string | null {
   // rewritten once (what parseDgmo parses) and twice (what render() lays out)
   // (diagrammo/diagrammo#2798). Revisit the pass count when the inlined
   // library is upgraded.
-  const once = rewriteMathText(dgmo).content;
-  const twice = rewriteMathText(once).content;
+  // Each text is held to every cap BEFORE it is rewritten: the rewrite scans
+  // each line quadratically and recurses once per nested `^{`, so an unbounded
+  // line stalls or overflows it — the line cap is what bounds the rewrite.
   let count = 0;
-  for (const text of [dgmo, once, twice]) {
-    const longer = textLengthError(text);
-    if (longer !== null) return longer;
+  let text = dgmo;
+  let once = dgmo;
+  for (let pass = 0; pass <= 2; pass++) {
+    if (pass > 0) {
+      text = rewriteMathText(text).content;
+      if (pass === 1) once = text;
+      const longer = textLengthError(text);
+      if (longer !== null) return longer;
+    }
     const counted = countError(text);
     if ('error' in counted) return counted.error;
     count = Math.max(count, counted.count);
