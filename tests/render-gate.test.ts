@@ -9,13 +9,27 @@
 // LLM is forced to correct rather than silently getting an auto-color fallback.
 // ============================================================
 
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { renderPipeline, inputSizeError } from '../src/render-helpers.js';
 import { assetRoots } from '../src/asset-roots.js';
 
 const opts = { theme: 'light' as const, palette: 'slate' };
+
+// A pass-through spy on the math rewrite, so a test can tell whether the gate
+// rewrote a text it should have refused first (diagrammo/diagrammo#2798).
+const rewriteSpy = vi.hoisted(() => ({ calls: 0 }));
+vi.mock('@diagrammo/dgmo', async (importOriginal) => {
+  const real = await importOriginal<typeof import('@diagrammo/dgmo')>();
+  return {
+    ...real,
+    rewriteMathText: (content: string) => {
+      rewriteSpy.calls++;
+      return real.rewriteMathText(content);
+    },
+  };
+});
 
 describe('color hard-gate in renderPipeline', () => {
   it('blocks hex colors with line + nearest-named hint', async () => {
@@ -394,16 +408,18 @@ describe('holds every cap on the math-rewritten text too (#2798)', () => {
   // so the raw line cap must refuse these before any rewrite runs.
   it('refuses an over-long line of math openers by the line cap, before rewriting it', () => {
     const src = 'boxes-and-lines\n' + '$1'.repeat(24_990);
-    const started = Date.now();
+    rewriteSpy.calls = 0;
     expect(inputSizeError(src)).toBe(
       'Line 2 is 49980 characters long; the limit is 1000. Split it or shorten it.'
     );
-    expect(Date.now() - started).toBeLessThan(500);
+    expect(rewriteSpy.calls).toBe(0);
   });
 
   it('refuses a deeply nested math line by the line cap, without throwing', () => {
     const src = '$' + '^{'.repeat(12_000) + '1' + '}'.repeat(12_000) + '$';
+    rewriteSpy.calls = 0;
     expect(() => inputSizeError(src)).not.toThrow();
+    expect(rewriteSpy.calls).toBe(0);
     expect(inputSizeError(src)).toBe(
       `Line 1 is ${src.length} characters long; the limit is 1000. Split it or shorten it.`
     );
