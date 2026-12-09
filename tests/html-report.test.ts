@@ -145,8 +145,7 @@ describe('remote images are blocked by a CSP meta tag', () => {
       title: 'P',
       svg: remote,
       palette,
-      dgmoSource: SOURCE,
-    } as never);
+    });
     expect(html).toContain('https://example.com/x.png');
     const m = csp.exec(html);
     expect(m?.[1]).toMatch(/img-src data: blob:(;|$)/);
@@ -157,6 +156,7 @@ describe('remote images are blocked by a CSP meta tag', () => {
       title: 'R',
       sections: [section({ svg: remote })],
       palette,
+      includeSource: false,
     });
     const m = csp.exec(html);
     expect(m?.[1]).toMatch(/img-src data: blob:(;|$)/);
