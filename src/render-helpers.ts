@@ -223,8 +223,9 @@ const MAX_EXTRA_VALUES = 1500;
 
 // The most cells a marimekko (`bar` + `widths`) may draw: its declared series
 // times its rows. A marimekko row keeps its column however few values it
-// carries and is drawn with one rect per declared series, where every other
-// layout of declared series (stack, group, line) drops a short row. So
+// carries and is drawn with one rect per declared series. Every other layout
+// of declared series (stack, group, line) has its short rows dropped by the
+// parser, though their renderers would pad them with 0. So
 // 1,900 series over 50 rows of `rN 1 1` passed MAX_EXTRA_VALUES at 50 and drew
 // 95,000 rects. Measured 2026-12-09 through renderPipeline on 50 such rows:
 // 2,000 cells took 4.5 s, 5,000 13.7 s, 10,000 50 s, 20,000 188 s, and 95,000
