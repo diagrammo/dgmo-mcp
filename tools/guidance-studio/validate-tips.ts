@@ -32,10 +32,17 @@ interface BlockRange {
   end: number;
 }
 
+/** Escape a chart type for a RegExp source: it arrives from a GET query (#2795). */
+function escapeRegExp(id: string): string {
+  return id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
 /** Locate a chart type's TYPE block in the markdown, resolving aliases first. */
 function typeBlockRange(md: string, type: string): BlockRange | null {
   const resolved = parseTypeAliases(md).get(type) ?? type;
-  const startMatch = new RegExp(`<!--\\s*TYPE:${resolved}\\s*-->`).exec(md);
+  const startMatch = new RegExp(
+    `<!--\\s*TYPE:${escapeRegExp(resolved)}\\s*-->`
+  ).exec(md);
   if (!startMatch) return null;
   const markerEnd = startMatch.index + startMatch[0].length;
   const rest = md.slice(markerEnd);

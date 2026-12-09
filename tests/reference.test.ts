@@ -105,6 +105,21 @@ describe('extractSection (anchor-based slicer)', () => {
   it('returns null for an id with neither marker nor alias', () => {
     expect(extractSection(FIXTURE, 'nonexistent')).toBeNull();
   });
+
+  // #2795: the id is caller-supplied (tool argument, studio GET query) and
+  // went into the RegExp unescaped.
+  it('matches the id literally, never as a pattern', () => {
+    expect(extractSection(FIXTURE, 'b.r')).toBeNull();
+    expect(extractSection(FIXTURE, 'ba[rz]')).toBeNull();
+    expect(extractSection(FIXTURE, 'sequence|bar')).toBeNull();
+    expect(() => extractSection(FIXTURE, '(')).not.toThrow();
+    expect(extractSection(FIXTURE, '(')).toBeNull();
+  });
+
+  it('finds a marker whose id holds regex metacharacters', () => {
+    const md = '<!-- TYPE:a.b+(c) -->\n\nOdd body.\n';
+    expect(extractSection(md, 'a.b+(c)')).toBe('Odd body.');
+  });
 });
 
 describe('extractColorRule', () => {

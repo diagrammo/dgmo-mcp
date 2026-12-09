@@ -121,6 +121,12 @@ describe('currentTipsBlock', () => {
   it('returns null for a type without tips', () => {
     expect(currentTipsBlock(MD, 'bar')).toBeNull();
   });
+  // #2795: `type` comes straight from the studio's GET query.
+  it('matches the type literally, never as a pattern', () => {
+    expect(currentTipsBlock(MD, 'm.p')).toBeNull();
+    expect(currentTipsBlock(MD, 'ma[p]')).toBeNull();
+    expect(() => currentTipsBlock(MD, '(')).not.toThrow();
+  });
 });
 
 describe('tipsCoverage', () => {

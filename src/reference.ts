@@ -86,6 +86,16 @@ export function extractCommentRule(markdown: string): string | null {
 }
 
 /**
+ * Escape `id` for use inside a RegExp source. A chart type reaches the slicer
+ * from callers we do not control (a tool argument, the guidance studio's GET
+ * query), so it must match literally: unescaped, `b.r` found the `bar` block,
+ * `(` threw, and a nested quantifier backtracked exponentially (#2795).
+ */
+function escapeRegExp(id: string): string {
+  return id.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+/**
  * Slice the per-type block for `chartType`, resolving aliases first. A block
  * runs from just after its `<!-- TYPE:<id> -->` marker to the next TYPE marker
  * or the next `^## ` (H2) heading, whichever comes first. The opening TYPE
@@ -100,7 +110,7 @@ export function extractSection(
 ): string | null {
   const aliases = parseTypeAliases(markdown);
   const resolved = aliases.get(chartType) ?? chartType;
-  const startRe = new RegExp(`<!--\\s*TYPE:${resolved}\\s*-->`);
+  const startRe = new RegExp(`<!--\\s*TYPE:${escapeRegExp(resolved)}\\s*-->`);
   const startMatch = startRe.exec(markdown);
   if (!startMatch) return null;
   const after = startMatch.index + startMatch[0].length;
