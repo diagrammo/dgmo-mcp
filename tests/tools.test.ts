@@ -113,18 +113,21 @@ const MANY_VALUES = [
 const MANY_VALUES_REFUSAL =
   'The diagram has more than 1500 data values past the first on each row (counted to line 406). Split it into smaller charts or chart fewer series.';
 
-// A marimekko of 1,900 series over 50 rows of `rN 1 1`: each row keeps its
-// column and draws one rect per series, 95,000 in all (diagrammo/diagrammo#2832).
+// A marimekko just past the cell cap: 31 series over 50 rows of `rN 1 1`,
+// 1,550 cells (diagrammo/diagrammo#2832). The 1,900-series payload that draws
+// 95,000 cells is refused in render-gate.test.ts through inputSizeError(); here
+// the input stays small enough that, with the gate reverted, the tool renders
+// it in about a second and the test fails instead of hanging.
 const MARIMEKKO = [
   'bar',
   'widths',
   '',
   'stack',
-  ...Array.from({ length: 1900 }, (_, s) => `  s${s}`),
+  ...Array.from({ length: 31 }, (_, s) => `  s${s}`),
   ...Array.from({ length: 50 }, (_, r) => `r${r} 1 1`),
 ].join('\n');
 const MARIMEKKO_REFUSAL =
-  'The marimekko chart draws 95000 cells (1900 series × 50 rows); the limit is 1500. Chart fewer series or fewer rows.';
+  'The marimekko chart draws 1550 cells (31 series × 50 rows); the limit is 1500. Chart fewer series or fewer rows.';
 
 describe('validate_diagram', () => {
   it('passes a valid diagram', async () => {
