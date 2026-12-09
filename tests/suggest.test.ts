@@ -317,6 +317,11 @@ describe('selection accuracy — natural language', () => {
     },
     { prompt: 'gantt chart for the Q3 launch', accept: ['gantt'] },
     {
+      prompt: 'feature comparison of three vendors with harvey balls',
+      accept: ['comparison'],
+    },
+    { prompt: 'pugh matrix for build vs buy', accept: ['comparison'] },
+    {
       prompt: 'layers of needs from basic to self-actualization',
       accept: ['pyramid'],
     },
