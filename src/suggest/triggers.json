@@ -10,6 +10,12 @@
     "prior": 5,
     "variants": [
       {
+        "id": "arc-chord",
+        "name": "Chord",
+        "produces": "layout chord",
+        "phrases": ["chord diagram", "chord chart", "circular arc"]
+      },
+      {
         "id": "arc-ordered",
         "name": "Ordered",
         "produces": null,
@@ -135,6 +141,18 @@
           "back-to-back bar chart",
           "mirror bar chart"
         ]
+      },
+      {
+        "id": "bar-combo",
+        "name": "Combo",
+        "produces": null,
+        "phrases": ["combo chart", "bar and line", "combination chart"]
+      },
+      {
+        "id": "bar-facet",
+        "name": "Small multiples",
+        "produces": null,
+        "phrases": ["small multiples", "faceted bar", "trellis chart"]
       }
     ]
   },
@@ -148,7 +166,15 @@
       "how they connect",
       "architecture diagram"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "boxes-and-lines-diverging",
+        "name": "Diverging",
+        "produces": null,
+        "phrases": ["diverging heat", "heat ramp", "diverging boxes"]
+      }
+    ]
   },
   "bracket": {
     "phrases": [
@@ -210,7 +236,19 @@
       "inheritance tree",
       "oop structure"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "class-full",
+        "name": "Full",
+        "produces": null,
+        "phrases": [
+          "detailed class diagram",
+          "full class diagram",
+          "interfaces and inheritance"
+        ]
+      }
+    ]
   },
   "cycle": {
     "phrases": ["loop", "cycle", "flywheel", "cyclical"],
@@ -258,10 +296,28 @@
     "concepts": [],
     "variants": [
       {
+        "id": "flowchart-decision",
+        "name": "Decision",
+        "produces": null,
+        "phrases": ["decision flowchart", "yes no flowchart", "decision flow"]
+      },
+      {
+        "id": "flowchart-loop",
+        "name": "Loop",
+        "produces": null,
+        "phrases": ["loop flowchart", "retry loop"]
+      },
+      {
         "id": "flowchart-lr",
         "name": "Lr",
         "produces": null,
         "phrases": ["left to right", "horizontal flowchart"]
+      },
+      {
+        "id": "flowchart-shapes",
+        "name": "Shapes",
+        "produces": null,
+        "phrases": ["flowchart symbols", "flowchart shapes"]
       }
     ]
   },
@@ -306,6 +362,12 @@
         "name": "Critical Path",
         "produces": null,
         "phrases": ["critical path"]
+      },
+      {
+        "id": "gantt-sprints",
+        "name": "Sprints",
+        "produces": null,
+        "phrases": ["sprint gantt", "agile sprints"]
       }
     ]
   },
@@ -389,6 +451,14 @@
       "internet traffic",
       "rps",
       "requests per second"
+    ],
+    "variants": [
+      {
+        "id": "infra-full",
+        "name": "Full",
+        "produces": null,
+        "phrases": ["full infra", "capacity model", "slo simulation"]
+      }
     ]
   },
   "journey-map": {
@@ -485,6 +555,24 @@
         "name": "Moving Average",
         "produces": "moving-average",
         "phrases": ["moving average", "rolling average", "smoothed line"]
+      },
+      {
+        "id": "line-dual-axis",
+        "name": "Dual Axis",
+        "produces": null,
+        "phrases": ["dual axis", "two axes", "secondary axis"]
+      },
+      {
+        "id": "line-combo",
+        "name": "Combo",
+        "produces": null,
+        "phrases": ["line and bar", "combo line chart"]
+      },
+      {
+        "id": "line-facet",
+        "name": "Small multiples",
+        "produces": null,
+        "phrases": ["small multiples line", "faceted line", "panel chart"]
       }
     ]
   },
@@ -505,7 +593,45 @@
       "by us state",
       "by country"
     ],
-    "concepts": ["anything to do with locations"]
+    "concepts": ["anything to do with locations"],
+    "variants": [
+      {
+        "id": "map-categorical",
+        "name": "Categorical",
+        "produces": null,
+        "phrases": ["categorical map", "region map", "coloured regions"]
+      },
+      {
+        "id": "map-choropleth",
+        "name": "Choropleth",
+        "produces": null,
+        "phrases": ["choropleth", "filled map", "thematic map"]
+      },
+      {
+        "id": "map-choropleth-diverging",
+        "name": "Choropleth Diverging",
+        "produces": null,
+        "phrases": ["diverging choropleth", "diverging map"]
+      },
+      {
+        "id": "map-pois",
+        "name": "Pois",
+        "produces": null,
+        "phrases": ["points of interest", "pin map", "location map"]
+      },
+      {
+        "id": "map-route",
+        "name": "Route",
+        "produces": null,
+        "phrases": ["route map", "travel route", "voyage map"]
+      },
+      {
+        "id": "map-subnational-zoom",
+        "name": "Subnational Zoom",
+        "produces": null,
+        "phrases": ["state map", "province map", "regional map"]
+      }
+    ]
   },
   "mindmap": {
     "phrases": [
@@ -531,7 +657,15 @@
       "reports to",
       "who reports to"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "org-teams",
+        "name": "Teams",
+        "produces": null,
+        "phrases": ["team org chart", "teams chart", "team structure"]
+      }
+    ]
   },
   "pert": {
     "phrases": [
@@ -692,7 +826,15 @@
       "comes from"
     ],
     "prior": 5,
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "sankey-alluvial",
+        "name": "Alluvial",
+        "produces": null,
+        "phrases": ["alluvial", "alluvial diagram"]
+      }
+    ]
   },
   "scatter": {
     "phrases": [
@@ -759,6 +901,12 @@
         "name": "Protocols",
         "produces": null,
         "phrases": ["protocol sequence"]
+      },
+      {
+        "id": "sequence-tags",
+        "name": "Tags",
+        "produces": null,
+        "phrases": ["tagged sequence", "coloured sequence"]
       }
     ]
   },
@@ -785,7 +933,15 @@
       "shift comparison",
       "versus last year"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "slope-rank",
+        "name": "Rank (bump)",
+        "produces": null,
+        "phrases": ["bump chart", "rank chart", "ranking over time"]
+      }
+    ]
   },
   "state": {
     "phrases": [
@@ -808,7 +964,15 @@
       "adopt trial assess hold",
       "tech choices"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "tech-radar-dense",
+        "name": "Dense",
+        "produces": null,
+        "phrases": ["large tech radar", "dense radar"]
+      }
+    ]
   },
   "timeline": {
     "phrases": [
@@ -827,7 +991,15 @@
       "launch sequence",
       "second-by-second timeline"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "timeline-grouped",
+        "name": "Grouped",
+        "produces": null,
+        "phrases": ["grouped timeline", "timeline lanes"]
+      }
+    ]
   },
   "treemap": {
     "phrases": [
@@ -850,6 +1022,18 @@
     ],
     "concepts": [],
     "variants": [
+      {
+        "id": "treemap-heat",
+        "name": "Heat",
+        "produces": null,
+        "phrases": ["heat treemap", "treemap heatmap"]
+      },
+      {
+        "id": "treemap-tags",
+        "name": "Tags",
+        "produces": null,
+        "phrases": ["tagged treemap", "coloured treemap"]
+      },
       {
         "id": "treemap-sunburst",
         "name": "Sunburst",
@@ -1082,7 +1266,15 @@
       "time off calendar",
       "habit calendar"
     ],
-    "concepts": []
+    "concepts": [],
+    "variants": [
+      {
+        "id": "calendar-months",
+        "name": "Month strips",
+        "produces": "layout months",
+        "phrases": ["monthly calendar", "month grid"]
+      }
+    ]
   },
   "boxplot": {
     "phrases": [
@@ -1134,6 +1326,19 @@
       "gap between two values",
       "range per category",
       "connected dot plot"
+    ],
+    "concepts": []
+  },
+  "comparison": {
+    "phrases": [
+      "comparison table",
+      "comparison matrix",
+      "feature comparison",
+      "harvey balls",
+      "pugh matrix",
+      "options vs criteria",
+      "build vs buy",
+      "vendor evaluation"
     ],
     "concepts": []
   }
