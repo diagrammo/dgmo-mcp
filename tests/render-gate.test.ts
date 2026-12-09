@@ -12,6 +12,7 @@
 import { describe, it, expect, vi } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { renderPipeline, inputSizeError } from '../src/render-helpers.js';
 import { assetRoots } from '../src/asset-roots.js';
 import { parseDataRowValues } from '@diagrammo/dgmo/advanced';
@@ -461,10 +462,10 @@ const formsRow = (n: number) =>
 describe('holds the data values a row carries to a cap (#2813)', () => {
   it('refuses the many-series line chart before render', async () => {
     const src = manyValues(20, 400);
-    // 399 values past the first a row: the third row passes 1000, on line
-    // 1 (type) + 1 (series) + 400 (names) + 3.
+    // 399 values past the first a row: the fourth row passes 1500, on line
+    // 1 (type) + 1 (series) + 400 (names) + 4.
     const expected =
-      'The diagram has more than 1000 data values past the first on each row (counted to line 405). Split it into smaller charts or chart fewer series.';
+      'The diagram has more than 1500 data values past the first on each row (counted to line 406). Split it into smaller charts or chart fewer series.';
     expect(inputSizeError(src)).toBe(expected);
     const r = await renderPipeline(src, opts);
     expect(r.svg).toBeNull();
@@ -478,12 +479,12 @@ describe('holds the data values a row carries to a cap (#2813)', () => {
     expect(parsed?.values.length).toBe(VALUE_FORMS.length);
   });
 
-  it('accepts 1000 values past the first on each row, and refuses 1001', () => {
-    // Ten rows of 101 values: 100 past the first each.
-    const rows = Array.from({ length: 10 }, () => formsRow(101));
+  it('accepts 1500 values past the first on each row, and refuses 1501', () => {
+    // Fifteen rows of 101 values: 100 past the first each.
+    const rows = Array.from({ length: 15 }, () => formsRow(101));
     expect(inputSizeError(['line', ...rows].join('\n'))).toBeNull();
     expect(inputSizeError(['line', ...rows, formsRow(2)].join('\n'))).toBe(
-      'The diagram has more than 1000 data values past the first on each row (counted to line 12). Split it into smaller charts or chart fewer series.'
+      'The diagram has more than 1500 data values past the first on each row (counted to line 17). Split it into smaller charts or chart fewer series.'
     );
   });
 
@@ -500,22 +501,22 @@ describe('holds the data values a row carries to a cap (#2813)', () => {
       ),
     ].join('\n');
     expect(inputSizeError(src)).toBe(
-      'The diagram has more than 1000 data values past the first on each row (counted to line 306). Split it into smaller charts or chart fewer series.'
+      'The diagram has more than 1500 data values past the first on each row (counted to line 308). Split it into smaller charts or chart fewer series.'
     );
   });
 
   it('counts comma-joined values, as boxplot and histogram rows read them', () => {
     // `boxplot` with `points` draws every value; a row may join them with
-    // commas. Twenty rows of 60 comma-joined values: 59 past the first each.
+    // commas. Thirty rows of 60 comma-joined values: 59 past the first each.
     const row = Array.from({ length: 60 }, (_, v) => (v % 9) + 1).join(',');
     const src = [
       'boxplot',
       'points',
-      ...Array.from({ length: 20 }, () => row),
+      ...Array.from({ length: 30 }, () => row),
     ].join('\n');
-    // 59 a row: the 17th row (line 19) passes 1000.
+    // 59 a row: the 26th row (line 28) passes 1500.
     expect(inputSizeError(src)).toBe(
-      'The diagram has more than 1000 data values past the first on each row (counted to line 19). Split it into smaller charts or chart fewer series.'
+      'The diagram has more than 1500 data values past the first on each row (counted to line 28). Split it into smaller charts or chart fewer series.'
     );
     // A thousands group is still one value, as the library reads it.
     const groups = `r ${Array.from({ length: 101 }, () => '1,000').join(' ')}`;
@@ -534,4 +535,72 @@ describe('holds the data values a row carries to a cap (#2813)', () => {
       )
     ).toBeNull();
   });
+});
+
+// The payload of diagrammo/diagrammo#2832: a marimekko row keeps its column
+// however few values it carries and draws one rect per declared series, so
+// 1,900 series over 50 rows of `rN 1 1` (50 values past the first) drew 95,000.
+function marimekko(series: number, rows: number, head: string[] = []): string {
+  return [
+    ...head,
+    'bar',
+    'widths',
+    '',
+    'stack',
+    ...Array.from({ length: series }, (_, s) => `  s${s}`),
+    ...Array.from({ length: rows }, (_, r) => `r${r} 1 1`),
+  ].join('\n');
+}
+
+describe('holds a marimekko to the cells it draws (#2832)', () => {
+  it('refuses the padded marimekko before render', async () => {
+    const src = marimekko(1900, 50);
+    const expected =
+      'The marimekko chart draws 95000 cells (1900 series × 50 rows); the limit is 1500. Chart fewer series or fewer rows.';
+    expect(inputSizeError(src)).toBe(expected);
+    const r = await renderPipeline(src, opts);
+    expect(r.svg).toBeNull();
+    expect(r.error).toBe(expected);
+  });
+
+  it('accepts 1500 cells, and refuses 1550', () => {
+    expect(inputSizeError(marimekko(30, 50))).toBeNull();
+    expect(inputSizeError(marimekko(31, 50))).toBe(
+      'The marimekko chart draws 1550 cells (31 series × 50 rows); the limit is 1500. Chart fewer series or fewer rows.'
+    );
+  });
+
+  it('reads the chart past a leading palette or size line', () => {
+    for (const head of [['palette nord'], ['size 800x600']]) {
+      expect(inputSizeError(marimekko(31, 50, head))).toMatch(
+        /^The marimekko chart draws 1550 cells/
+      );
+    }
+  });
+
+  it('holds only a marimekko to it: a stack drops the short rows', () => {
+    const stack = [
+      'bar',
+      '',
+      'stack',
+      ...Array.from({ length: 400 }, (_, s) => `  s${s}`),
+      ...Array.from({ length: 50 }, (_, r) => `r${r} 1 1`),
+    ].join('\n');
+    expect(inputSizeError(stack)).toBeNull();
+  });
+});
+
+// dgmo's line fixtures carrying 1,057 values past the first on each row, copied
+// from dgmo/tests/fixtures: the value cap must let them render (#2832).
+describe('lets the dense line fixtures through every cap (#2832)', () => {
+  const dir = fileURLToPath(new URL('./fixtures/dense-line/', import.meta.url));
+  for (const f of [
+    'line-notes-2390.dgmo',
+    'line-note-tips-2555.dgmo',
+    'line-facet-notes-2491.dgmo',
+  ]) {
+    it(f, () => {
+      expect(inputSizeError(readFileSync(join(dir, f), 'utf8'))).toBeNull();
+    });
+  }
 });

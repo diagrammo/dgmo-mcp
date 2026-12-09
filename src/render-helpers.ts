@@ -11,6 +11,7 @@
 
 import {
   render,
+  parseChart,
   parseDgmo,
   parseDgmoChartType,
   formatDgmoError,
@@ -214,8 +215,23 @@ const GRAPH_LAYOUT_TYPES = new Set([
 // 9-15 s and drew 2.5-2.8 MB of SVG; 2,000 took 1.7-6.1 s; 1,000 (2 rows of
 // 499, 10 of 100, 20 of 50, 40 of 25) took 0.5-2.0 s. radar and dot are
 // cheaper per value. The gallery's highest is line-dense's, 240
-// (diagrammo/diagrammo#2813).
-const MAX_EXTRA_VALUES = 1000;
+// (diagrammo/diagrammo#2813). Raised to 1,500 so dgmo's line fixtures of
+// 1,057 render: measured 2026-12-09 through render(), 1,500 (50 rows of 31,
+// 25 of 61, 5 of 301) took 1.1-1.7 s and those fixtures 0.45-1.4 s
+// (diagrammo/diagrammo#2832).
+const MAX_EXTRA_VALUES = 1500;
+
+// The most cells a marimekko (`bar` + `widths`) may draw: its declared series
+// times its rows. A marimekko row keeps its column however few values it
+// carries and is drawn with one rect per declared series, where every other
+// layout of declared series (stack, group, line) drops a short row. So
+// 1,900 series over 50 rows of `rN 1 1` passed MAX_EXTRA_VALUES at 50 and drew
+// 95,000 rects. Measured 2026-12-09 through renderPipeline on 50 such rows:
+// 2,000 cells took 4.5 s, 5,000 13.7 s, 10,000 50 s, 20,000 188 s, and 95,000
+// ran past 2 GB of memory; 1,500 (30 × 50, 60 × 25) took 1.2-1.3 s through
+// render(), as `line` does at MAX_EXTRA_VALUES. A bar draws at most 50 rows
+// (diagrammo/diagrammo#2832).
+const MAX_MARIMEKKO_CELLS = 1500;
 
 // A thousands group the library reads as one value (`1,000`, `-12,345.5`);
 // any other comma separates values, as boxplot and histogram rows read them.
@@ -331,6 +347,9 @@ export function inputSizeError(dgmo: string): string | null {
     if ('error' in counted) return counted.error;
     count = Math.max(count, counted.count);
   }
+  // Within every cap above, so each parse below is bounded.
+  const cells = marimekkoCellsError([dgmo, once, text]);
+  if (cells !== null) return cells;
   if (count <= MAX_GRAPH_COUNT) return null;
   // Only once every line and the total are within their caps, so the parse is
   // bounded. Take the type from parseDgmo itself, the preprocessing render()
@@ -345,6 +364,25 @@ export function inputSizeError(dgmo: string): string | null {
     const chartType = parseDgmo(text).chartType;
     if (chartType && GRAPH_LAYOUT_TYPES.has(chartType)) {
       return `The ${chartType} diagram has ${count} nodes and edges; the limit for this chart type is ${MAX_GRAPH_COUNT}. Split it into smaller diagrams.`;
+    }
+  }
+  return null;
+}
+
+/**
+ * Why a marimekko would draw too many cells, or null. Counted from the parsed
+ * chart, since a short row's padding is not in the text: on the raw text and
+ * on it after one and two math rewrites, as the caps above are.
+ */
+function marimekkoCellsError(texts: string[]): string | null {
+  for (const text of texts) {
+    if (parseDgmo(text).chartType !== 'bar') continue;
+    const chart = parseChart(text);
+    if (chart.widths === undefined) continue;
+    const series = Math.max(1, chart.seriesNames?.length ?? 0);
+    const cells = series * chart.data.length;
+    if (cells > MAX_MARIMEKKO_CELLS) {
+      return `The marimekko chart draws ${cells} cells (${series} series × ${chart.data.length} rows); the limit is ${MAX_MARIMEKKO_CELLS}. Chart fewer series or fewer rows.`;
     }
   }
   return null;

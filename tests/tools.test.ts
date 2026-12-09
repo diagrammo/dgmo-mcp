@@ -111,7 +111,20 @@ const MANY_VALUES = [
   ),
 ].join('\n');
 const MANY_VALUES_REFUSAL =
-  'The diagram has more than 1000 data values past the first on each row (counted to line 405). Split it into smaller charts or chart fewer series.';
+  'The diagram has more than 1500 data values past the first on each row (counted to line 406). Split it into smaller charts or chart fewer series.';
+
+// A marimekko of 1,900 series over 50 rows of `rN 1 1`: each row keeps its
+// column and draws one rect per series, 95,000 in all (diagrammo/diagrammo#2832).
+const MARIMEKKO = [
+  'bar',
+  'widths',
+  '',
+  'stack',
+  ...Array.from({ length: 1900 }, (_, s) => `  s${s}`),
+  ...Array.from({ length: 50 }, (_, r) => `r${r} 1 1`),
+].join('\n');
+const MARIMEKKO_REFUSAL =
+  'The marimekko chart draws 95000 cells (1900 series × 50 rows); the limit is 1500. Chart fewer series or fewer rows.';
 
 describe('validate_diagram', () => {
   it('passes a valid diagram', async () => {
@@ -149,6 +162,14 @@ describe('validate_diagram', () => {
     });
     expect(isError).toBe(true);
     expect(text).toBe(MANY_VALUES_REFUSAL);
+  });
+
+  it('refuses a marimekko that would draw too many cells (#2832)', async () => {
+    const { text, isError } = await call('validate_diagram', {
+      dgmo: MARIMEKKO,
+    });
+    expect(isError).toBe(true);
+    expect(text).toBe(MARIMEKKO_REFUSAL);
   });
 
   it("refuses a line past the render gate's length cap (#1557)", async () => {
@@ -417,6 +438,17 @@ describe('render_diagram', () => {
       });
       expect(isError).toBe(true);
       expect(text).toBe(MANY_VALUES_REFUSAL);
+    }
+  });
+
+  it('refuses a marimekko that would draw too many cells, drawing nothing (#2832)', async () => {
+    for (const format of ['svg', 'png']) {
+      const { text, isError } = await call('render_diagram', {
+        dgmo: MARIMEKKO,
+        format,
+      });
+      expect(isError).toBe(true);
+      expect(text).toBe(MARIMEKKO_REFUSAL);
     }
   });
 
