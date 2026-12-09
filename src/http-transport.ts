@@ -23,6 +23,15 @@ import { deriveAllowedHosts } from './runtime-config.js';
 /** Request bodies above this are refused unread — an MCP call is text. */
 export const MAX_BODY_BYTES = 4 * 1024 * 1024;
 
+/**
+ * The most JSON-RPC messages one request may batch. The body cap bounds bytes
+ * and the input caps bound one diagram, but each message in a batch is its own
+ * tool call, so without a count one request asked for as many renders as fit in
+ * 4 MiB (diagrammo/diagrammo#2795). An MCP client sends one message per request;
+ * a batch is a hand-built request, and eight is room for one.
+ */
+export const MAX_BATCH_MESSAGES = 8;
+
 /** JSON-RPC error codes used for failures that never reach the protocol layer. */
 const JSONRPC_INVALID_REQUEST = -32600;
 const JSONRPC_INTERNAL_ERROR = -32603;
@@ -183,6 +192,16 @@ export function createMcpRequestListener(
         tooLarge ? 413 : 400,
         JSONRPC_INVALID_REQUEST,
         err instanceof Error ? err.message : 'unreadable request body'
+      );
+      return;
+    }
+
+    if (Array.isArray(body) && body.length > MAX_BATCH_MESSAGES) {
+      sendJsonRpcError(
+        res,
+        400,
+        JSONRPC_INVALID_REQUEST,
+        `A batch holds at most ${MAX_BATCH_MESSAGES} messages; this one held ${body.length}.`
       );
       return;
     }

@@ -1541,6 +1541,49 @@ tool(
 // Server construction
 // ---------------------------------------------------------------------------
 
+/** Resolves once the event loop has gone round: pending I/O, a closed socket among it, is through. */
+function afterPendingIo(): Promise<void> {
+  return new Promise((resolve) => setImmediate(resolve));
+}
+
+/**
+ * Over HTTP one request can batch several calls, and the SDK starts them all
+ * at once. Layout is synchronous, so they ran back to back with no turn of the
+ * event loop between them: a client that hung up was noticed only after the
+ * whole batch had rendered, and every other request waited for it
+ * (diagrammo/diagrammo#2795). The wrapper this returns runs one server's calls
+ * one after another, lets pending I/O through before each, and skips a call
+ * whose request was aborted meanwhile — the SDK aborts every in-flight call's
+ * signal when the response closes.
+ */
+function oneCallAtATime(): (
+  cb: ToolCallback<z.ZodRawShape>
+) => ToolCallback<z.ZodRawShape> {
+  let previous: Promise<unknown> = Promise.resolve();
+  return (cb) =>
+    ((...args: unknown[]) => {
+      // The SDK passes the request's extra last: (args, extra) or (extra).
+      const extra = args[args.length - 1] as { signal: AbortSignal };
+      const turn = previous.then(async () => {
+        await afterPendingIo();
+        if (extra.signal.aborted) {
+          return {
+            content: [
+              {
+                type: 'text' as const,
+                text: 'Request aborted before this call ran.',
+              },
+            ],
+            isError: true,
+          };
+        }
+        return (cb as (...a: unknown[]) => unknown)(...args);
+      });
+      previous = turn.catch(() => undefined);
+      return turn;
+    }) as ToolCallback<z.ZodRawShape>;
+}
+
 /**
  * Build a server carrying every recorded tool. Call it once for stdio, or once
  * per request for HTTP — nothing is shared between the servers it returns.
@@ -1554,14 +1597,16 @@ export function createServer(mode: 'stdio' | 'http' = RUNTIME.mode): McpServer {
     version: PACKAGE_VERSION,
   });
 
+  const queued = mode === 'http' ? oneCallAtATime() : undefined;
   const registered = new Map<string, ReturnType<McpServer['tool']>>();
   for (const {
     name,
     description,
     paramsSchema,
     annotations,
-    cb,
+    cb: recordedCb,
   } of RECORDED_TOOLS) {
+    const cb = queued ? queued(recordedCb) : recordedCb;
     registered.set(
       name,
       annotations
