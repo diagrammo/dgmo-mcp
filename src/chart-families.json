@@ -302,6 +302,10 @@
     "wordcloud": {
       "family": "data",
       "intent": "distribution"
+    },
+    "comparison": {
+      "family": "data",
+      "intent": "compare-values"
     }
   }
 }
