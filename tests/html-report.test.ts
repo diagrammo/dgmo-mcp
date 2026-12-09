@@ -135,3 +135,31 @@ describe('buildPreviewHtml', () => {
     expect(html).not.toContain('<details class="dgmo-source-wrap">');
   });
 });
+
+describe('remote images are blocked by a CSP meta tag', () => {
+  const remote =
+    '<svg viewBox="0 0 100 50"><image href="https://example.com/x.png" width="10" height="10"/></svg>';
+  const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/;
+  it('preview page', () => {
+    const html = buildPreviewHtml({
+      title: 'P',
+      svg: remote,
+      palette,
+      dgmoSource: SOURCE,
+    } as never);
+    expect(html).toContain('https://example.com/x.png');
+    const m = csp.exec(html);
+    expect(m?.[1]).toMatch(/img-src data: blob:(;|$)/);
+    expect(m?.[1]).not.toMatch(/https?:|\*/);
+  });
+  it('report page', () => {
+    const html = buildReportHtml({
+      title: 'R',
+      sections: [section({ svg: remote })],
+      palette,
+    });
+    const m = csp.exec(html);
+    expect(m?.[1]).toMatch(/img-src data: blob:(;|$)/);
+    expect(m?.[1]).not.toMatch(/https?:|\*/);
+  });
+});

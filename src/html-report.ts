@@ -10,6 +10,9 @@ import {
 // Types
 // ---------------------------------------------------------------------------
 
+/** Blocks remote images (author-chosen https URLs in whiteboard diagrams); data: and blob: still load. Other directives stay open. */
+export const IMG_CSP = 'img-src data: blob:';
+
 export type ReportTheme = 'light' | 'dark';
 
 export interface PreviewHtmlOptions {
@@ -271,6 +274,7 @@ export function buildPreviewHtml(options: PreviewHtmlOptions): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${IMG_CSP}">
 <title>${escapeHtml(pageTitle)}</title>
 <style>${buildCss(palette)}
 .preview-root { max-width: 1400px; margin: 0 auto; padding: 1rem 1.5rem; }
@@ -341,6 +345,7 @@ export function buildReportHtml(options: ReportHtmlOptions): string {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="${IMG_CSP}">
 <title>${escapeHtml(title)}</title>
 <style>${buildCss(palette)}</style>
 </head>
