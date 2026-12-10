@@ -337,11 +337,11 @@ describe('get_language_reference', () => {
 
   // #2387: the comment-width rule rides every per-type slice, not just the
   // STYLING core, so a model wraps long `//` comments in any chart type.
-  it('per-type slice carries the 40-character comment rule', async () => {
+  it('per-type slice carries the 20-character comment rule', async () => {
     const { text, isError } = await call('get_language_reference', {
       chart_type: 'flowchart',
     });
-    if (!isError) expect(text).toMatch(/comment lines under 40 characters/);
+    if (!isError) expect(text).toMatch(/comment line to 20 characters or fewer/);
   });
 
   it('rejects an unknown chart type at the schema layer', async () => {

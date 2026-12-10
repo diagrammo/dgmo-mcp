@@ -193,11 +193,11 @@ describe('comment rule rides every per-type slice (narrow-comment contract)', ()
   const ref = workspaceReference();
   const anchored = ref != null && /<!--\s*TYPE:/.test(ref);
 
-  it('the real reference defines the COMMENTS block with the 40-char limit', () => {
+  it('the real reference defines the COMMENTS block with the 20-char limit', () => {
     if (!anchored) return;
     const rule = extractCommentRule(ref);
     expect(rule).toBeTruthy();
-    expect(rule).toMatch(/40 characters/);
+    expect(rule).toMatch(/20 characters/);
     expect(rule).not.toMatch(/<!--/); // markers stripped from the extracted rule
   });
 });

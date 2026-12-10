@@ -72,7 +72,7 @@ export function extractCategorizeRule(markdown: string): string | null {
 }
 
 /**
- * Extract the universal "keep comment lines under 40 characters" rule (the
+ * Extract the universal "keep comment lines to 20 characters" rule (the
  * `<!-- COMMENTS start -->` / `<!-- COMMENTS end -->` block inside the STYLING
  * core). Prepended to EVERY per-type slice like the color, title and
  * categorize rules, so a model wraps long `//` comments in every chart type.
