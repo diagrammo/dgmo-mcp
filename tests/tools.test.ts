@@ -341,7 +341,8 @@ describe('get_language_reference', () => {
     const { text, isError } = await call('get_language_reference', {
       chart_type: 'flowchart',
     });
-    if (!isError) expect(text).toMatch(/comment line to 20 characters or fewer/);
+    if (!isError)
+      expect(text).toMatch(/comment line to 20 characters or fewer/);
   });
 
   it('rejects an unknown chart type at the schema layer', async () => {
