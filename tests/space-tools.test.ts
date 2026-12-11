@@ -121,6 +121,14 @@ describe('space tools', () => {
       );
   });
 
+  it('put_space_diagram tells the caller missing folders are created, within the limits (#2920)', async () => {
+    const { tools } = await client.listTools();
+    const put = tools.find((t) => t.name === 'put_space_diagram');
+    expect(put?.description).toContain('do not exist yet are created');
+    expect(put?.description).toContain('the error names which limit');
+    expect(put?.description).not.toContain('no such space or folder');
+  });
+
   it('refuse without DGMO_API_KEY and send nothing', async () => {
     vi.stubEnv('DGMO_API_KEY', '');
     const requests = mockCloud({});

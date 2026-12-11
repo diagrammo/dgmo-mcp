@@ -1448,7 +1448,7 @@ const FOLDER = z
 
 tool(
   'put_space_diagram',
-  'Write a DGMO diagram into a Diagrammo Cloud space, by folder and title: updates the diagram with that title in that folder, or creates it (private) when there is none. Re-sending identical source changes nothing. Returns JSON `{ action: "created" | "updated", id, title, folder, version }`. Needs DGMO_API_KEY (a space API key) in the server environment. Errors name the cause: 401 bad or revoked key, 403 not allowed, 404 no such space or folder, 409 another write landed first (call again). Call validate_diagram first; this does not validate.',
+  'Write a DGMO diagram into a Diagrammo Cloud space, by folder and title: updates the diagram with that title in that folder, or creates it (private) when there is none. Re-sending identical source changes nothing. Returns JSON `{ action: "created" | "updated", id, title, folder, version }`. Folders on `folder` that do not exist yet are created; a path past the Cloud\'s folder depth or per-space folder limit is refused, the error names which limit, and none of its folders are created. Needs DGMO_API_KEY (a space API key) in the server environment. Errors name the cause: 400 folder path too deep or a segment that is not a folder name, 401 bad or revoked key, 403 not allowed or the space\'s folder limit reached, 404 no such space, 409 another write landed first (call again). Call validate_diagram first; this does not validate.',
   {
     space_id: SPACE_ID,
     title: z.string().min(1).describe('Diagram title within the folder.'),
