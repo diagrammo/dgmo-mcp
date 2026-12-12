@@ -27,24 +27,28 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url));
 
-// #3030: the 20-character comment rule is dgmo 3a62b6c0 (#2895), which is not in
-// the published 0.105.0 (its reference still says 40). The 20-character test reads
-// the reference that ships inside the installed @diagrammo/dgmo, so it waits
-// for the first release after 0.105.0 — every release from now on carries the
-// commit. Assertions unchanged; the skip lifts itself once the dep is bumped.
-const installedDgmoVersion = (
-  JSON.parse(
-    readFileSync(
-      join(here, '..', 'node_modules', '@diagrammo', 'dgmo', 'package.json'),
-      'utf8'
-    )
-  ) as { version: string }
-).version;
-const [dgmoMajor = 0, dgmoMinor = 0, dgmoPatch = 0] = installedDgmoVersion
-  .split(/[.-]/)
-  .map(Number);
-const lacksTwentyCharCommentRule =
-  dgmoMajor === 0 && dgmoMinor <= 105 && (dgmoMinor < 105 || dgmoPatch < 1);
+// #3030: the 20-character comment rule is dgmo 3a62b6c0 (#2895), which is in no
+// release tag yet: the published 0.105.0 still says 40 characters. The 20-character
+// test reads the reference that ships inside the installed @diagrammo/dgmo, so it
+// waits for the first release after 0.105.0. The skip is a version tripwire, not a
+// content check: from the next dgmo release on the test runs again, and if that
+// release lacks the rule it fails loudly. An unreadable version never skips it.
+// Assertions unchanged; the skip lifts itself once the dep is bumped.
+function dgmoLacksTwentyCharCommentRule(): boolean {
+  try {
+    const { version } = JSON.parse(
+      readFileSync(
+        join(here, '..', 'node_modules', '@diagrammo', 'dgmo', 'package.json'),
+        'utf8'
+      )
+    ) as { version: string };
+    const [major = 0, minor = 0, patch = 0] = version.split(/[.-]/).map(Number);
+    return major === 0 && minor <= 105 && (minor < 105 || patch < 1);
+  } catch {
+    return false;
+  }
+}
+const lacksTwentyCharCommentRule = dgmoLacksTwentyCharCommentRule();
 
 const FIXTURE = `# Ref
 
