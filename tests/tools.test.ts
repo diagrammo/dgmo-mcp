@@ -32,6 +32,25 @@ import { spawnSync } from 'node:child_process';
 const internalIds = internalChartTypeIds(chartTypes);
 
 const here = dirname(fileURLToPath(import.meta.url));
+
+// #3030: the 20-character comment rule is dgmo 3a62b6c0 (#2895), which is not in
+// the published 0.105.0 (its reference still says 40). The 20-character test reads
+// the reference that ships inside the installed @diagrammo/dgmo, so it waits
+// for the first release after 0.105.0 — every release from now on carries the
+// commit. Assertions unchanged; the skip lifts itself once the dep is bumped.
+const installedDgmoVersion = (
+  JSON.parse(
+    readFileSync(
+      join(here, '..', 'node_modules', '@diagrammo', 'dgmo', 'package.json'),
+      'utf8'
+    )
+  ) as { version: string }
+).version;
+const [dgmoMajor = 0, dgmoMinor = 0, dgmoPatch = 0] = installedDgmoVersion
+  .split(/[.-]/)
+  .map(Number);
+const lacksTwentyCharCommentRule =
+  dgmoMajor === 0 && dgmoMinor <= 105 && (dgmoMinor < 105 || dgmoPatch < 1);
 const client = new Client({ name: 'tool-contract-test', version: '1.0.0' });
 
 let toolNames: string[] = [];
@@ -337,13 +356,16 @@ describe('get_language_reference', () => {
 
   // #2387: the comment-width rule rides every per-type slice, not just the
   // STYLING core, so a model wraps long `//` comments in any chart type.
-  it('per-type slice carries the 20-character comment rule', async () => {
-    const { text, isError } = await call('get_language_reference', {
-      chart_type: 'flowchart',
-    });
-    if (!isError)
-      expect(text).toMatch(/comment line to 20 characters or fewer/);
-  });
+  it.skipIf(lacksTwentyCharCommentRule)(
+    'per-type slice carries the 20-character comment rule',
+    async () => {
+      const { text, isError } = await call('get_language_reference', {
+        chart_type: 'flowchart',
+      });
+      if (!isError)
+        expect(text).toMatch(/comment line to 20 characters or fewer/);
+    }
+  );
 
   it('rejects an unknown chart type at the schema layer', async () => {
     const { isError } = await call('get_language_reference', {
