@@ -444,7 +444,7 @@ tool(
 
 tool(
   'share_diagram',
-  'Generate a shareable diagrammo.app URL for a DGMO diagram. The source is compressed into the URL fragment (after the #), which a browser never sends to a server, so nothing is uploaded and the link works for anyone who opens it; returns the URL as text. Errors when the compressed source exceeds the URL size limit (the error reports both sizes) — split or simplify the diagram, or use open_in_app / render_diagram instead. The source is not validated here; call validate_diagram first.',
+  'Get a Snapshot link: a frozen diagrammo.app URL holding a copy of the diagram. Nothing is uploaded.',
   {
     dgmo: z.string().describe('DGMO diagram markup'),
   },
@@ -475,7 +475,7 @@ tool(
         { type: 'text' as const, text: result.url },
         {
           type: 'text' as const,
-          text: 'This link is a snapshot. For a live link that updates as the diagram changes, sign in free at https://online.diagrammo.app.',
+          text: 'This is a Snapshot link: a frozen copy. For a live link that always draws your latest version, open the diagram in the Diagrammo app and use Share (⌘E) → Live link → Show on the web (free sign-in at https://online.diagrammo.app).',
         },
       ],
     };
