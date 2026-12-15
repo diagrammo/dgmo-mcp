@@ -55,7 +55,7 @@ leaves your machine.
 | `list_chart_types`       | List all supported chart types, marking the beta ones                       | yes       |
 | `get_language_reference` | Get DGMO syntax documentation for accurate generation                       | yes       |
 | `get_examples`           | Fetch worked examples for a chart type                                      | yes       |
-| **`share_diagram`**      | Get a **Snapshot link** — a frozen diagrammo.app URL | yes       |
+| **`share_diagram`**      | Get a **Snapshot link** — a frozen diagrammo.app URL                        | yes       |
 | **`open_in_app`**        | Open the diagram **straight into the Diagrammo desktop app** for editing    | no        |
 | `check_app_installed`    | Report whether the desktop app is installed                                 | no        |
 | `preview_diagram`        | Render one or more diagrams and open an **HTML preview** in the browser     | no        |
