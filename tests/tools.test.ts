@@ -372,10 +372,12 @@ describe('get_language_reference', () => {
   );
 
   it('rejects an unknown chart type at the schema layer', async () => {
-    const { isError } = await call('get_language_reference', {
+    const { text, isError } = await call('get_language_reference', {
       chart_type: 'not-a-real-type',
     });
     expect(isError).toBe(true);
+    // The valid ids are in the message, so a model can correct itself.
+    expect(text).toMatch(/Unknown chart type 'not-a-real-type'\. Valid: .*pie/);
   });
 });
 

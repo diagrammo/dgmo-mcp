@@ -81,12 +81,10 @@ import { startHttpServer } from './http-transport.js';
 // arrays, loses literal types) and lets us ship a helpful error message
 // that lists every valid id.
 const chartTypeIdSet = new Set(chartTypes.map((c) => c.id));
-const chartTypeIdSchema = z.string().refine(
-  (v) => chartTypeIdSet.has(v),
-  (v) => ({
-    message: `Unknown chart type '${v}'. Valid: ${[...chartTypeIdSet].join(', ')}`,
-  })
-);
+const chartTypeIdSchema = z.string().refine((v) => chartTypeIdSet.has(v), {
+  error: (issue) =>
+    `Unknown chart type '${String(issue.input)}'. Valid: ${[...chartTypeIdSet].join(', ')}`,
+});
 
 // ---------------------------------------------------------------------------
 // Helpers
