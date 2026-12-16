@@ -52,7 +52,10 @@ describe('production dependency floors', () => {
   });
 
   it('declares zod at 4.6.6 or newer, which npm installs resolve from', () => {
-    const range: string = JSON.parse(read('package.json')).dependencies.zod;
+    const pkg = JSON.parse(read('package.json')) as {
+      dependencies: Record<string, string>;
+    };
+    const range = pkg.dependencies['zod'];
     expect(range).toMatch(/^\^4\./);
     expect(atLeast(range.slice(1), '4.6.6')).toBe(true);
   });

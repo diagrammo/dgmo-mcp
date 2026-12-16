@@ -178,14 +178,7 @@ describe('over the wire', () => {
       name: 'http-transport-test',
       version: '1.0.0',
     });
-    // Cast: the SDK's transport does not satisfy the SDK's own Transport type
-    // under `exactOptionalPropertyTypes` (`sessionId` is `string | undefined`
-    // against a required `string`). Upstream typing gap, not a real mismatch.
-    await client.connect(
-      new StreamableHTTPClientTransport(baseUrl) as unknown as Parameters<
-        Client['connect']
-      >[0]
-    );
+    await client.connect(new StreamableHTTPClientTransport(baseUrl));
     return client;
   }
 

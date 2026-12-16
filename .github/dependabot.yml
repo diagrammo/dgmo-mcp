@@ -34,6 +34,11 @@ updates:
     ignore:
       - dependency-name: '@diagrammo/*'
       - dependency-name: '*-dgmo'
+      # knip 6.49+ needs oxc-parser 0.160+, whose native binary dies with
+      # SIGILL (illegal instruction) on anchor's CPU, which has no AVX2. The
+      # pre-push gate runs knip. package.json pins it exactly, at 6.48.0, the
+      # newest that runs there, as dgmo does (diagrammo/diagrammo#3132).
+      - dependency-name: 'knip'
     groups:
       npm-minor-patch:
         applies-to: version-updates

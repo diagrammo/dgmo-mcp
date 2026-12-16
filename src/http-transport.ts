@@ -231,13 +231,7 @@ export function createMcpRequestListener(
     });
 
     try {
-      // Cast: the SDK's own transport does not satisfy the SDK's own Transport
-      // interface under `exactOptionalPropertyTypes` — its `onclose` accessor is
-      // `(() => void) | undefined` against an optional `() => void`. A typing
-      // gap upstream, not a mismatch in what is passed.
-      await server.connect(
-        transport as unknown as Parameters<McpServer['connect']>[0]
-      );
+      await server.connect(transport);
       await transport.handleRequest(req, res, body);
     } catch (err) {
       process.stderr.write(

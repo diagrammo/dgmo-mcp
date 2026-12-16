@@ -46,6 +46,17 @@ describe('Dependabot npm version updates', () => {
     expect(types.sort()).toEqual(['minor', 'patch']);
   });
 
+  // knip 6.49+ pulls an oxc-parser whose native binary dies with SIGILL on a
+  // CPU without AVX2, and the pre-push gate runs knip on one
+  // (diagrammo/diagrammo#3132).
+  it('holds knip at an exact version and never proposes a newer one', () => {
+    const pkg = JSON.parse(read('package.json')) as {
+      devDependencies: Record<string, string>;
+    };
+    expect(pkg.devDependencies['knip']).toBe('6.48.0');
+    expect(npmEntry()).toMatch(/^\s*- dependency-name: ['"]knip['"]\s*$/m);
+  });
+
   it('merges that group only after the lockfile age check', () => {
     const wf = read('.github/workflows/dependabot-automerge.yml');
     expect(wf).toContain('npm-minor-patch group');
