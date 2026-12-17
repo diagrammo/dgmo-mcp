@@ -44,6 +44,9 @@ run_checks() {
   echo "→ typecheck"
   pnpm typecheck
 
+  echo "→ lint"
+  pnpm lint
+
   echo "→ build"
   pnpm build
 
