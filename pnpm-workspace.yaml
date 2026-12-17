@@ -64,3 +64,10 @@ trustPolicyExclude:
 # than newly allowed: behaviour is unchanged. diagrammo/diagrammo#2789.
 allowBuilds:
   esbuild: false
+
+# Dev-only transitives under @anthropic-ai/mcpb (the .mcpb packer), scoped to the
+# vulnerable range (diagrammo/diagrammo#3146). minimatch 7.x (depcheck) has no safe move:
+# depcheck needs 7.x and the fixes are 11.x only.
+overrides:
+  'tmp@<0.2.6': ^0.2.6
+  '@anthropic-ai/mcpb>zod': ^4.6.6
