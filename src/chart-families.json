@@ -306,6 +306,10 @@
     "comparison": {
       "family": "data",
       "intent": "compare-values"
+    },
+    "qr": {
+      "family": "life",
+      "intent": null
     }
   }
 }
