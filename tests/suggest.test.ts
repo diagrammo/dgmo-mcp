@@ -19,6 +19,7 @@ import {
   MIN_PRIMARY_SCORE,
 } from '../src/suggest/scoring';
 import { TRIGGERS, VARIANTS } from '../src/suggest/triggers';
+import familyJson from '../src/chart-families.json';
 import { internalChartTypeIds } from '../src/internal-flag';
 
 const validIds = new Set(chartTypes.map((c) => c.id));
@@ -40,7 +41,11 @@ const offeredIds = new Set(
 
 describe('trigger vocabulary integrity (keyed by the dgmo registry)', () => {
   it('every TRIGGERS key is a real chart-type id', () => {
-    const bad = Object.keys(TRIGGERS).filter((id) => !validIds.has(id));
+    // A type new in the next dgmo is in the registry before it is in the
+    // INSTALLED package. Its phrases must land first: the release gate runs
+    // against the new dgmo, where the test below wants them.
+    const known = new Set([...validIds, ...Object.keys(familyJson.types)]);
+    const bad = Object.keys(TRIGGERS).filter((id) => !known.has(id));
     expect(bad, `unknown ids: ${bad.join(', ')}`).toEqual([]);
   });
   it('every OFFERED chart type has at least one trigger', () => {

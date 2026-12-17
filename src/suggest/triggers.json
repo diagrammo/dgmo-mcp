@@ -1341,5 +1341,16 @@
       "vendor evaluation"
     ],
     "concepts": []
+  },
+  "qr": {
+    "phrases": [
+      "qr code",
+      "wifi qr",
+      "guest wifi",
+      "contact card qr",
+      "event qr",
+      "link to qr"
+    ],
+    "concepts": []
   }
 }
