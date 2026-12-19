@@ -340,6 +340,23 @@ describe('selection accuracy — natural language', () => {
   }
 });
 
+// A request for a QR code — Wi-Fi, contact, event, place or link — is a `qr`
+// card, whatever else the prompt names (a calendar, a map, a website).
+describe('QR code requests suggest qr (#3057)', () => {
+  for (const prompt of [
+    'make a QR code for our guest Wi-Fi',
+    'a QR code people can scan to save my contact details',
+    'QR code for the conference event so guests can add it to their calendar',
+    'make a QR code that opens our office location on a map',
+    'generate a QR code linking to our website',
+  ]) {
+    it(prompt, () => {
+      const top1 = suggestChartTypes(prompt).ranked[0]?.type.id;
+      expect(top1, prompt).toBe('qr');
+    });
+  }
+});
+
 describe('a prompt repeating a type name costs time in proportion to its length (#2793)', () => {
   // Each occurrence of '<type> <noun>' used to rescan the whole prompt for
   // every other type's phrases, so four times the prompt took about fourteen
