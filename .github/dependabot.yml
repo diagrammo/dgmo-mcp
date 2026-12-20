@@ -39,6 +39,10 @@ updates:
       # pre-push gate runs knip. package.json pins it exactly, at 6.48.0, the
       # newest that runs there, as dgmo does (diagrammo/diagrammo#3132).
       - dependency-name: 'knip'
+      # TypeScript 7 ships no JavaScript compiler API, which tsup's declaration
+      # bundler and typescript-eslint both load (diagrammo/diagrammo#2761).
+      - dependency-name: 'typescript'
+        versions: ['>=7.0.0']
     groups:
       npm-minor-patch:
         applies-to: version-updates
