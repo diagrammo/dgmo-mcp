@@ -227,6 +227,10 @@
       "family": "business",
       "intent": "concept-framework"
     },
+    "pestle": {
+      "family": "business",
+      "intent": "concept-framework"
+    },
     "raci": {
       "family": "project",
       "intent": "schedule"

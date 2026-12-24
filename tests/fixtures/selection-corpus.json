@@ -161,6 +161,18 @@
       "accept": ["swot"]
     },
     {
+      "prompt": "PESTLE analysis of the UK e-bike market",
+      "accept": ["pestle"],
+      "pending": true,
+      "note": "pestle chart type not yet published to @diagrammo/dgmo (dgmo e0b81aae); staged ahead of release"
+    },
+    {
+      "prompt": "list the political, economic, social, technological, legal and environmental factors facing our expansion",
+      "accept": ["pestle"],
+      "pending": true,
+      "note": "pestle chart type not yet published to @diagrammo/dgmo (dgmo e0b81aae); staged ahead of release"
+    },
+    {
       "prompt": "boxes-and-lines architecture of the payment services",
       "accept": ["boxes-and-lines", "c4"]
     },
