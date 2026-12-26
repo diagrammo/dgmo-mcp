@@ -3,10 +3,10 @@
 //
 // renderPipeline() is the single parse→render path under render_diagram,
 // preview_diagram, share_diagram and generate_report. It must REFUSE any
-// diagram whose colors aren't one of the 11 named palette colors — both hex
-// (an `error` in the library, E_INVALID_COLOR) and CSS color names like
-// `crimson` (a `warning` in the library, blocked here via INVALID_COLOR_CODE,
-// which is W_INVALID_COLOR from the dgmo release after 0.106, #3426) — so an authoring
+// diagram whose colors aren't one of the 11 named palette colors — hex and
+// CSS color names like `crimson` alike (a `warning` in the library, blocked
+// here via INVALID_COLOR_CODE, W_INVALID_COLOR; hex was the error
+// E_INVALID_COLOR until #3422) — so an authoring
 // LLM is forced to correct rather than silently getting an auto-color fallback.
 // ============================================================
 
