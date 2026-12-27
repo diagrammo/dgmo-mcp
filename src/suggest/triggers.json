@@ -12,7 +12,7 @@
       {
         "id": "arc-chord",
         "name": "Chord",
-        "produces": "layout chord",
+        "produces": "chord",
         "phrases": ["chord diagram", "chord chart", "circular arc"]
       },
       {
