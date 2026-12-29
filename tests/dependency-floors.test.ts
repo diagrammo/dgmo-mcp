@@ -22,6 +22,17 @@ const FLOORS: Record<string, string> = {
   undici: '7.30.1',
 };
 
+/**
+ * Dev-only dependencies are not in the `.mcpb`, but Dependabot alerts on them all
+ * the same, because it reads the whole lockfile. The fix is an override in
+ * pnpm-workspace.yaml, and this check keeps the version pinned once the override
+ * is there. node-forge comes in under @anthropic-ai/mcpb, the .mcpb packer
+ * (diagrammo/diagrammo#3586).
+ */
+const DEV_FLOORS: Record<string, string> = {
+  'node-forge': '1.5.0',
+};
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
 
@@ -50,6 +61,15 @@ describe('production dependency floors', () => {
     expect(versions, `${name} in pnpm-lock.yaml`).not.toEqual([]);
     expect(versions.filter((v) => !atLeast(v, min))).toEqual([]);
   });
+
+  it.each(Object.entries(DEV_FLOORS))(
+    'dev-only %s resolves at %s or newer',
+    (name, min) => {
+      const versions = resolved(name);
+      expect(versions, `${name} in pnpm-lock.yaml`).not.toEqual([]);
+      expect(versions.filter((v) => !atLeast(v, min))).toEqual([]);
+    }
+  );
 
   it('declares zod at 4.6.6 or newer, which npm installs resolve from', () => {
     const pkg = JSON.parse(read('package.json')) as {
