@@ -22,9 +22,9 @@
   ],
   "boxes-and-lines": [
     "boxes-and-lines Web System Architecture\n\nBrowser\n  -> Load Balancer\nLoad Balancer\n  -> Web Server\nWeb Server\n  -> App Server\nApp Server\n  -> Cache\n  -> Database\n  -> Object Store\n",
-    "boxes-and-lines Microservices Backend\ndirection LR\n\nAPI Gateway\n  -> Auth Service\n  -> Catalog Service\n  -> Orders Service\n  -> Payments Service\n\nAuth Service -> Auth DB\nCatalog Service -> Catalog DB\nOrders Service -> Orders DB\nPayments Service -> Payments DB\n",
-    "boxes-and-lines Data Pipeline\ndirection LR\n\nSources\n  -> Ingest Layer\nIngest Layer -> Data Lake\nData Lake -> Transform\nTransform -> Warehouse\nWarehouse -> BI Dashboards\n",
-    "boxes-and-lines ML System\ndirection LR\n\nData Store\n  -> Feature Pipeline\nFeature Pipeline -> Training\nTraining -> Model Registry\nModel Registry -> Serving API\n"
+    "boxes-and-lines Microservices Backend\ndirection-lr\n\nAPI Gateway\n  -> Auth Service\n  -> Catalog Service\n  -> Orders Service\n  -> Payments Service\n\nAuth Service -> Auth DB\nCatalog Service -> Catalog DB\nOrders Service -> Orders DB\nPayments Service -> Payments DB\n",
+    "boxes-and-lines Data Pipeline\ndirection-lr\n\nSources\n  -> Ingest Layer\nIngest Layer -> Data Lake\nData Lake -> Transform\nTransform -> Warehouse\nWarehouse -> BI Dashboards\n",
+    "boxes-and-lines ML System\ndirection-lr\n\nData Store\n  -> Feature Pipeline\nFeature Pipeline -> Training\nTraining -> Model Registry\nModel Registry -> Serving API\n"
   ],
   "bracket": [
     "bracket Knockout Cup\n\nrounds Quarterfinals, Semifinals, Final\n\nHarbour Rovers beats Glenmore FC\nMarlow Athletic beats Brackley Wanderers\nKestrel United beats Denby City\nAshford Town beats Fenwick Albion\nHarbour Rovers beats Marlow Athletic\nAshford Town beats Kestrel United\nHarbour Rovers beats Ashford Town\n"
@@ -36,10 +36,10 @@
     "c4 Hospital Records System\n\nDoctor is a person\n  -Views and updates records-> Records System\n\nPatient is a person\n  -Views own records-> Records System\n\nRecords System is a system\n  description: Stores patient medical records\n  -Requests test results-> Lab System\n  -Verifies coverage-> Insurance Provider\n\nLab System is a system is a external\nInsurance Provider is a system is a external\n"
   ],
   "chord": [
-    "chord Service-to-Service Traffic\n\nGateway -> Auth 1200\nGateway -> Catalog 900\nGateway -> Cart 600\nCart -> Payments 320\nCatalog -> Search 540\nAuth -> Users 1100\n",
-    "chord Migration Flows Between Regions\n\nNorth -> South 120\nNorth -> East 80\nSouth -> West 95\nEast -> West 60\nWest -> North 70\nSouth -> North 50\nEast -> South 40\nWest -> East 65\n",
-    "chord Trade Volume Between Countries\n\nUSA -- China 480\nUSA -- Germany 210\nUSA -- Japan 175\nChina -- Germany 190\nChina -- Japan 240\nGermany -- Japan 130\n",
-    "chord Team Collaboration Counts\n\nPlatform -- Frontend 42\nPlatform -- Backend 58\nFrontend -- Backend 37\nBackend -- Data 49\nData -- Infra 31\nInfra -- Platform 27\nFrontend -- Infra 18\n"
+    "arc Service-to-Service Traffic\nchord\n\nGateway -> Auth 1200\nGateway -> Catalog 900\nGateway -> Cart 600\nCart -> Payments 320\nCatalog -> Search 540\nAuth -> Users 1100\n",
+    "arc Migration Flows Between Regions\nchord\n\nNorth -> South 120\nNorth -> East 80\nSouth -> West 95\nEast -> West 60\nWest -> North 70\nSouth -> North 50\nEast -> South 40\nWest -> East 65\n",
+    "arc Trade Volume Between Countries\nchord\n\nUSA -> China 480\nUSA -> Germany 210\nUSA -> Japan 175\nChina -> Germany 190\nChina -> Japan 240\nGermany -> Japan 130\n",
+    "arc Team Collaboration Counts\nchord\n\nPlatform -> Frontend 42\nPlatform -> Backend 58\nFrontend -> Backend 37\nBackend -> Data 49\nData -> Infra 31\nInfra -> Platform 27\nFrontend -> Infra 18\n"
   ],
   "class": [
     "class Blog Domain Model\n\nUser\n  + id: int\n  + email: text\n  + name: text\n  -> Post : writes\n  -> Comment : writes\n\nPost\n  + id: int\n  + author_id: int\n  + title: text\n  + body: text\n  -> Comment : has\n  -> Tag : tagged with\n\nComment\n  + id: int\n  + post_id: int\n  + user_id: int\n  + body: text\n\nTag\n  + id: int\n  + name: text\n",
@@ -93,10 +93,10 @@
     "funnel Sales Pipeline\n\nLeads 2000\nQualified 800\nDemo 350\nProposal 150\nClosed-Won 60\n"
   ],
   "gantt": [
-    "gantt Launch Project\nstart 2026-01-05\n\nDiscovery start: 2026-01-05, duration: 10d\nDesign start: 2026-01-19, duration: 14d\nBuild start: 2026-02-02, duration: 28d\nQA start: 2026-03-02, duration: 12d\nLaunch start: 2026-03-16, duration: 5d\n",
-    "gantt Website Redesign\nstart 2026-03-02\n\n[Discovery] t: Phase 1\n  Stakeholder Interviews 10bd\n    -> Requirements 8bd\n\n[Design]\n  Wireframes 10bd\n    -> Visual Design 12bd\n      -> Design Review 3bd\n\n[Development]\n  Frontend Build 20bd\n  Backend Build 20bd\n    -> Integration 8bd\n\n[Content]\n  Content Migration 15bd\n\n[QA]\n  Test Pass 10bd\n    -> Bug Fixes 6bd\n\n[Launch]\n  Launch Day 0d\n",
-    "gantt Conference Planning\nstart 2026-04-01\n\n[Venue]\n  Book Venue 5bd\n    -> Confirm Logistics 8bd\n\n[Speakers]\n  Confirm Speakers 15bd\n    -> Finalize Agenda 5bd\n\n[Marketing]\n  Marketing Campaign 25bd\n\n[Registration]\n  Open Registration 20bd\n    -> Close Registration 2bd\n\n[Event]\n  Conference 2d\n",
-    "gantt Mobile MVP\nstart 2026-05-04\n\n[Research]\n  User Research 10bd\n    -> Findings Report 4bd\n\n[Design]\n  Wireframes 12bd\n    -> Design Review 3bd\n\n[Build]\n  Core Build 25bd\n    -> Polish 8bd\n\n[Beta]\n  Beta Test 15bd\n    -> Beta Fixes 6bd\n\n[Submission]\n  App Store Submission 0d\n"
+    "gantt Launch Project\nstart-date 2026-01-05\n\nDiscovery start: 2026-01-05, duration: 10d\nDesign start: 2026-01-19, duration: 14d\nBuild start: 2026-02-02, duration: 28d\nQA start: 2026-03-02, duration: 12d\nLaunch start: 2026-03-16, duration: 5d\n",
+    "gantt Website Redesign\nstart-date 2026-03-02\n\n[Discovery]\n  Stakeholder Interviews 10bd\n    -> Requirements 8bd\n\n[Design]\n  Wireframes 10bd\n    -> Visual Design 12bd\n      -> Design Review 3bd\n\n[Development]\n  Frontend Build 20bd\n  Backend Build 20bd\n    -> Integration 8bd\n\n[Content]\n  Content Migration 15bd\n\n[QA]\n  Test Pass 10bd\n    -> Bug Fixes 6bd\n\n[Launch]\n  Launch Day 0d\n",
+    "gantt Conference Planning\nstart-date 2026-04-01\n\n[Venue]\n  Book Venue 5bd\n    -> Confirm Logistics 8bd\n\n[Speakers]\n  Confirm Speakers 15bd\n    -> Finalize Agenda 5bd\n\n[Marketing]\n  Marketing Campaign 25bd\n\n[Registration]\n  Open Registration 20bd\n    -> Close Registration 2bd\n\n[Event]\n  Conference 2d\n",
+    "gantt Mobile MVP\nstart-date 2026-05-04\n\n[Research]\n  User Research 10bd\n    -> Findings Report 4bd\n\n[Design]\n  Wireframes 12bd\n    -> Design Review 3bd\n\n[Build]\n  Core Build 25bd\n    -> Polish 8bd\n\n[Beta]\n  Beta Test 15bd\n    -> Beta Fixes 6bd\n\n[Submission]\n  App Store Submission 0d\n"
   ],
   "goal": [
     "goal Village Hall Roof Fund (GBP)\n\nthermometer\n\nactual 41250\ntarget 60000\n"
@@ -120,16 +120,16 @@
     "journey-map First Grocery Delivery\n\nDiscover score: 3, emotion: Curious\nSign up score: 2, emotion: Hesitant\nFirst order score: 4, emotion: Excited\nDelivery score: 5, emotion: Delighted\nReorder score: 5, emotion: Loyal\n"
   ],
   "kanban": [
-    "kanban Sprint Board\n\n[Backlog]\n  Password reset\n  Search v2\n\n[In Progress]\n  Login API c: Sam\n  Onboarding flow c: Leo\n\n[Review]\n  Dark mode c: Priya\n\n[Done]\n  Billing page c: Mara\n",
-    "kanban Content Calendar\n\n[Ideas]\n  Q3 product teardown\n  Customer success story\n  SEO keyword roundup\n\n[Drafting]\n  Launch announcement\n  Onboarding tutorial\n\n[Editing]\n  Pricing page rewrite\n\n[Scheduled]\n  Newsletter #42\n\n[Published]\n  Year in review\n",
+    "kanban Sprint Board\n\ntag Owner as c\n  Sam blue\n  Leo green\n  Priya orange\n  Mara purple\n\n[Backlog]\n  Password reset\n  Search v2\n\n[In Progress]\n  Login API c: Sam\n  Onboarding flow c: Leo\n\n[Review]\n  Dark mode c: Priya\n\n[Done]\n  Billing page c: Mara\n",
+    "kanban Content Calendar\n\n[Ideas]\n  Q3 product teardown\n  Customer success story\n  SEO keyword roundup\n\n[Drafting]\n  Launch announcement\n  Onboarding tutorial\n\n[Editing]\n  Pricing page rewrite\n\n[Scheduled]\n  Weekly newsletter\n\n[Published]\n  Year in review\n",
     "kanban Hiring Pipeline\n\n[Applied]\n  Jordan Lee\n  Priya Patel\n  Sam Rivera\n\n[Screening]\n  Alex Chen\n  Morgan Diaz\n\n[Interview]\n  Taylor Kim\n  Chris Okafor\n\n[Offer]\n  Dana Walsh\n\n[Hired]\n  Robin Singh\n",
     "kanban Home Renovation\n\n[To Do]\n  Repaint living room\n  Replace kitchen faucet\n  Order new blinds\n\n[In Progress]\n  Tile bathroom floor\n  Install closet shelving\n\n[Blocked]\n  Rewire garage outlets\n\n[Done]\n  Patch drywall\n  Refinish hardwood\n"
   ],
   "map": [
     "map Hub Flight Routes\n\nJFK ~daily~> LAX\nJFK ~daily~> LHR\nJFK ~daily~> ORD\nJFK ~daily~> MIA\nJFK ~2x daily~> SFO\nJFK ~daily~> CDG\n",
-    "map US Road Trip\nroute New York City\n  -> Chicago\n  -> Denver\n  -> San Francisco\n",
+    "map US Road Trip\nroute New York City\n  -> Chicago\n  -> Denver\n  -> San Francisco US-CA\n",
     "map European Capitals\npoi London\npoi Paris\npoi Berlin\npoi Madrid\npoi Rome\n",
-    "map Flights from London Heathrow\nLHR ~> New York\nLHR ~> Dubai\nLHR ~> Singapore\nLHR ~> Tokyo\n"
+    "map Flights from London Heathrow\nLHR ~> New York City\nLHR ~> Dubai\nLHR ~> Singapore\nLHR ~> Tokyo\n"
   ],
   "mindmap": [
     "mindmap Mobile App v2\n\n  Onboarding\n    Guided tour\n    Sample data\n    Checklist\n  Performance\n    Lazy load\n    Caching\n    Smaller bundle\n  Collaboration\n    Comments\n    Sharing\n    Presence\n  Monetization\n    Pro tier\n    Team plan\n    Usage limits\n",
@@ -156,13 +156,13 @@
     "pyramid Workforce Structure\n\nExecutives\nManagers\nSenior Staff\nIndividual Contributors\n"
   ],
   "quadrant": [
-    "quadrant Energy use vs GDP per capita\n\nx-axis Low GDP, High GDP\ny-axis Low Energy, High Energy\n\nUnited States 76300 12700\nCanada 53400 14400\nMexico 11500 2300\nPanama 17900 2350\nCosta Rica 13400 2050\nGuatemala 5400 650\nHonduras 3050 900\nTrinidad & Tobago 18400 6400\nDominican Republic 10100 1750\nJamaica 6050 1250\nUruguay 17000 3050\nChile 16500 3900\nArgentina 13000 3200\nBrazil 8900 2750\nPeru 7100 1450\nColombia 6650 1350\nParaguay 6000 1650\nBolivia 3600 850\n",
-    "quadrant Feature Prioritization\nx-axis Low Effort, High Effort\ny-axis Low Value, High Value\n\ntop-left Quick Wins green\ntop-right Big Bets blue\nbottom-left Fill-Ins yellow\nbottom-right Time Sinks red\n\nSingle Sign-On 0.8 0.9\nDark Mode 0.2 0.6\nExport to PDF 0.3 0.4\nRealtime Collaboration 0.9 0.85\nCustom Themes 0.25 0.2\nAdvanced Search 0.6 0.7\n",
-    "quadrant Competitive Landscape\nx-axis Low Market Share, High Market Share\ny-axis Low Growth, High Growth\n\ntop-left Rising Stars green\ntop-right Leaders blue\nbottom-left Niche Players yellow\nbottom-right Incumbents red\n\nAcme Corp 0.85 0.4\nBolt Inc 0.2 0.8\nCirrus 0.6 0.75\nDelta Systems 0.7 0.3\nEcho Labs 0.25 0.35\n",
-    "quadrant Eisenhower Matrix\nx-axis Not Urgent, Urgent\ny-axis Not Important, Important\n\ntop-left Schedule blue\ntop-right Do First red\nbottom-left Eliminate yellow\nbottom-right Delegate green\n\nFix production outage 0.95 0.9\nPlan Q3 roadmap 0.2 0.85\nReply to newsletter 0.7 0.15\nStrategy offsite prep 0.3 0.8\nRoutine status email 0.6 0.2\n"
+    "quadrant Energy use vs GDP per capita\n\nx-labels Low GDP, High GDP\ny-labels Low Energy, High Energy\n\nUnited States 76300 12700\nCanada 53400 14400\nMexico 11500 2300\nPanama 17900 2350\nCosta Rica 13400 2050\nGuatemala 5400 650\nHonduras 3050 900\nTrinidad & Tobago 18400 6400\nDominican Republic 10100 1750\nJamaica 6050 1250\nUruguay 17000 3050\nChile 16500 3900\nArgentina 13000 3200\nBrazil 8900 2750\nPeru 7100 1450\nColombia 6650 1350\nParaguay 6000 1650\nBolivia 3600 850\n",
+    "quadrant Feature Prioritization\nx-labels Low Effort, High Effort\ny-labels Low Value, High Value\n\ntop-left Quick Wins green\ntop-right Big Bets blue\nbottom-left Fill-Ins yellow\nbottom-right Time Sinks red\n\nSingle Sign-On 0.8 0.9\nDark Mode 0.2 0.6\nExport to PDF 0.3 0.4\nRealtime Collaboration 0.9 0.85\nCustom Themes 0.25 0.2\nAdvanced Search 0.6 0.7\n",
+    "quadrant Competitive Landscape\nx-labels Low Market Share, High Market Share\ny-labels Low Growth, High Growth\n\ntop-left Rising Stars green\ntop-right Leaders blue\nbottom-left Niche Players yellow\nbottom-right Incumbents red\n\nAcme Corp 0.85 0.4\nBolt Inc 0.2 0.8\nCirrus 0.6 0.75\nDelta Systems 0.7 0.3\nEcho Labs 0.25 0.35\n",
+    "quadrant Eisenhower Matrix\nx-labels Not Urgent, Urgent\ny-labels Not Important, Important\n\ntop-left Schedule blue\ntop-right Do First red\nbottom-left Eliminate yellow\nbottom-right Delegate green\n\nFix production outage 0.95 0.9\nPlan Q3 roadmap 0.2 0.85\nReply to newsletter 0.7 0.15\nStrategy offsite prep 0.3 0.8\nRoutine status email 0.6 0.2\n"
   ],
   "raci": [
-    "raci Project RACI Matrix\nroles PM, Eng Lead, Designer, QA\n\nDefine requirements\n  PM: A\n  Eng Lead: C\n  Designer: C\n  QA: I\n\nBuild feature\n  PM: I\n  Eng Lead: R\n  Designer: C\n  QA: I\n\nDesign UI\n  PM: C\n  Eng Lead: I\n  Designer: R\n  QA: I\n\nTest release\n  PM: I\n  Eng Lead: C\n  Designer: I\n  QA: R\n\nApprove launch\n  PM: A\n  Eng Lead: C\n  Designer: I\n  QA: C\n",
+    "raci Project RACI Matrix\nroles PM, Eng Lead, Designer, QA\n\nDefine requirements\n  PM: A R\n  Eng Lead: C\n  Designer: C\n  QA: I\n\nBuild feature\n  PM: I\n  Eng Lead: A R\n  Designer: C\n  QA: I\n\nDesign UI\n  PM: C\n  Eng Lead: I\n  Designer: A R\n  QA: I\n\nTest release\n  PM: I\n  Eng Lead: C\n  Designer: I\n  QA: A R\n\nApprove launch\n  PM: A R\n  Eng Lead: C\n  Designer: I\n  QA: C\n",
     "raci Website Launch\nroles PM, Designer, Developer, QA\n\nDefine requirements\n  PM: A R\n  Designer: C\n  Developer: C\nDesign mockups\n  Designer: A R\n  PM: C\n  Developer: I\nBuild the site\n  Developer: A R\n  PM: I\n  QA: C\nTest and QA\n  QA: A R\n  Developer: C\n  PM: I\nGo live\n  PM: A\n  Developer: R\n  QA: C\n",
     "raci Incident Response\nroles On-call, Eng Lead, Comms, Manager\n\nDetect and triage\n  On-call: A R\n  Eng Lead: C\n  Manager: I\nMitigate the incident\n  Eng Lead: A\n  On-call: R\n  Manager: I\nCommunicate status\n  Comms: A R\n  Manager: C\n  On-call: I\nResolve and close\n  Eng Lead: A R\n  On-call: C\n  Manager: I\nPostmortem review\n  Manager: A\n  Eng Lead: R\n  Comms: C\n",
     "raci Quarterly Report\nroles Analyst, Manager, Finance, Exec\n\nGather data\n  Analyst: A R\n  Finance: C\n  Manager: I\nValidate figures\n  Finance: A R\n  Analyst: C\n  Manager: I\nDraft the report\n  Analyst: A R\n  Manager: C\n  Exec: I\nReview and approve\n  Manager: A\n  Exec: R\n  Analyst: C\nDistribute to stakeholders\n  Exec: A\n  Manager: R\n  Analyst: I\n"
