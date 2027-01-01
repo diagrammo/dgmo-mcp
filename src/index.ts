@@ -1596,7 +1596,7 @@ export function createServer(mode: 'stdio' | 'http' = RUNTIME.mode): McpServer {
   });
 
   const queued = mode === 'http' ? oneCallAtATime() : undefined;
-  const registered = new Map<string, ReturnType<McpServer['tool']>>();
+  const registered = new Map<string, ReturnType<McpServer['registerTool']>>();
   for (const {
     name,
     description,
@@ -1607,9 +1607,15 @@ export function createServer(mode: 'stdio' | 'http' = RUNTIME.mode): McpServer {
     const cb = queued ? queued(recordedCb) : recordedCb;
     registered.set(
       name,
-      annotations
-        ? server.tool(name, description, paramsSchema, annotations, cb)
-        : server.tool(name, description, paramsSchema, cb)
+      server.registerTool(
+        name,
+        {
+          description,
+          inputSchema: paramsSchema,
+          ...(annotations ? { annotations } : {}),
+        },
+        cb
+      )
     );
   }
 

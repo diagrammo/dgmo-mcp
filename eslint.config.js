@@ -58,6 +58,8 @@ export default tseslint.config(
       // stray console.log corrupts the stream the client reads. stderr is safe
       // (#1714).
       'no-console': ['error', { allow: ['warn', 'error'] }],
+      // A call the SDK marks `@deprecated` goes away in a later major (#3547).
+      '@typescript-eslint/no-deprecated': 'error',
     },
   },
   // Tests print advisory reports to vitest's output, not to the MCP stream.

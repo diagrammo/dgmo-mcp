@@ -215,12 +215,19 @@ export function createMcpRequestListener(
       // Plain JSON rather than an SSE frame. No tool here streams, and a single
       // JSON body is what a plain HTTP client can read without an SSE parser.
       enableJsonResponse: true,
+      // Deprecated, and kept (#3547): the SDK's replacement is Express
+      // middleware and this server is `node:http`, so these options are its only
+      // built-in Host/Origin check here. `tests/http-transport.test.ts` pins the
+      // behaviour. An SDK major that removes them fails `tsc` here first: that
+      // is the signal to write our own check.
+      /* eslint-disable @typescript-eslint/no-deprecated */
       enableDnsRebindingProtection: true,
       allowedHosts: config.allowedHosts,
       allowedOrigins:
         config.allowedOrigins.length > 0
           ? config.allowedOrigins
           : ownOrigins(config.allowedHosts),
+      /* eslint-enable @typescript-eslint/no-deprecated */
     });
 
     // The pair is per-request, so it is torn down when the response is, whether
