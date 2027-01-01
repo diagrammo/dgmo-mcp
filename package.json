@@ -65,7 +65,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check:deadcode": "knip",
-    "check:duplication": "jscpd ./src",
+    "check:duplication": "node --test scripts/check-clones.test.mjs && jscpd ./src && node scripts/check-clones.mjs",
     "check:deps": "depcheck --ignores='jsdom,@anthropic-ai/mcpb,@lezer/lr'",
     "check:all": "pnpm format:check && pnpm check:deadcode && pnpm check:duplication && pnpm check:deps && pnpm test",
     "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
