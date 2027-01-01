@@ -10,8 +10,9 @@
 // not-yet-released dgmo and are covered by reference.test.ts + the workspace
 // scorecard instead).
 //
-// Browser-opening tools (open_in_app, preview_diagram, generate_report w/
-// open) are intentionally not exercised here.
+// Browser-opening tools are not exercised here: open_in_app and
+// preview_diagram run in open-command.test.ts with the opener stubbed;
+// generate_report w/ open is not covered.
 // ============================================================
 
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';

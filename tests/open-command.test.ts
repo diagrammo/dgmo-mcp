@@ -21,7 +21,13 @@ import {
   beforeEach,
 } from 'vitest';
 import type * as ChildProcessModule from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
@@ -129,6 +135,82 @@ describe('open_in_app', () => {
     expect(file).toBe('open');
     expect(args).toHaveLength(1);
     expect(args[0]).toMatch(/^diagrammo:\/\/open\?dgmo=/);
+  });
+});
+
+type ToolAnswer = { isError?: boolean; content: { text: string }[] };
+
+const opened = (e: Error | null, args: unknown[]) =>
+  (args[args.length - 1] as (e: Error | null) => void)(e);
+const failToOpen = (...args: unknown[]) => opened(new Error('no app'), args);
+
+/** Read the one .html page handed to the stubbed opener, then remove it. */
+function takeOpenedPage(call: number): { path: string; html: string } {
+  const [, args] = execFile.mock.calls[call] as [string, string[]];
+  expect(args).toHaveLength(1);
+  const path = args[0];
+  expect(path).toMatch(/\.html$/);
+  expect(existsSync(path)).toBe(true);
+  const html = readFileSync(path, 'utf-8');
+  rmSync(path, { force: true });
+  return { path, html };
+}
+
+describe('browser fallback and preview', () => {
+  it('falls back to a browser preview when the app cannot be opened', async () => {
+    execFile.mockImplementationOnce(failToOpen);
+
+    const res = (await client.callTool({
+      name: 'open_in_app',
+      arguments: { dgmo: 'pie T\nA 1' },
+    })) as ToolAnswer;
+
+    expect(res.isError).toBeFalsy();
+    expect(execFile).toHaveBeenCalledTimes(2);
+    const { path, html } = takeOpenedPage(1);
+    expect(html).toContain('<svg');
+    expect(res.content[0].text).toBe(
+      `Diagrammo app not found — opened preview in browser: ${path}`
+    );
+  });
+
+  it('says so when the browser fallback fails too', async () => {
+    execFile.mockImplementation(failToOpen);
+
+    const res = (await client.callTool({
+      name: 'open_in_app',
+      arguments: { dgmo: 'pie T\nA 1' },
+    })) as ToolAnswer;
+
+    expect(execFile).toHaveBeenCalledTimes(2);
+    takeOpenedPage(1);
+    expect(res.isError).toBe(true);
+    expect(res.content[0].text).toBe(
+      'Failed to open Diagrammo app and browser fallback failed: no app'
+    );
+  });
+
+  it('preview_diagram opens one page for its diagrams and refuses when every one fails', async () => {
+    const ok = (await client.callTool({
+      name: 'preview_diagram',
+      arguments: { diagrams: [{ dgmo: 'pie T\nA 1' }] },
+    })) as ToolAnswer;
+
+    expect(ok.isError).toBeFalsy();
+    expect(execFile).toHaveBeenCalledTimes(1);
+    const { path, html } = takeOpenedPage(0);
+    expect(html).toContain('<svg');
+    expect(ok.content[0].text).toBe(`Opened preview in browser: ${path}`);
+
+    execFile.mockClear();
+    const bad = (await client.callTool({
+      name: 'preview_diagram',
+      arguments: { diagrams: [{ dgmo: 'not a chart' }] },
+    })) as ToolAnswer;
+
+    expect(bad.isError).toBe(true);
+    expect(bad.content[0].text).toMatch(/^All diagrams failed to render:/);
+    expect(execFile).not.toHaveBeenCalled();
   });
 });
 
