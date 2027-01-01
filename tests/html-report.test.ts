@@ -8,11 +8,15 @@
 // and guard the report-local chrome (title/TOC/footer/theme) around it.
 // ============================================================
 
+import { createRequire } from 'node:module';
 import { describe, it, expect } from 'vitest';
 import { getPalette } from '@diagrammo/dgmo/advanced';
 import { buildPreviewHtml, buildReportHtml } from '../src/html-report.js';
 import type { ReportSection } from '../src/html-report.js';
 
+const { JSDOM } = createRequire(import.meta.url)('jsdom') as {
+  JSDOM: new (html: string) => { window: { document: Document } };
+};
 const palette = getPalette('slate');
 const SVG = '<svg viewBox="0 0 100 50"><rect width="10" height="10"/></svg>';
 const SOURCE = 'bar Revenue\n\nNorth 850\nSouth 620';
@@ -162,4 +166,52 @@ describe('remote images are blocked by a CSP meta tag', () => {
     expect(m?.[1]).toMatch(/img-src data: blob:(;|$)/);
     expect(m?.[1]).not.toMatch(/https?:|\*/);
   });
+});
+
+// diagrammo/diagrammo#3531 — renderer escaping must not be the only barrier.
+const HOSTILE_SVG =
+  '<svg viewBox="0 0 100 50" xmlns:xlink="http://www.w3.org/1999/xlink">' +
+  '<script>alert("pwn-script")</script>' +
+  '<rect width="10" height="10" onload="alert(\'pwn-on\')"/>' +
+  '<a href="javascript:alert(\'pwn-href\')"><text>one</text></a>' +
+  '<a xlink:href="javascript:alert(\'pwn-xlink\')"><text>two</text></a>' +
+  '</svg>';
+
+describe('SVG sanitizing — both builders', () => {
+  const builders = {
+    preview: (svg: string) => buildPreviewHtml({ svg, palette }),
+    report: (svg: string) =>
+      buildReportHtml({
+        title: 'R',
+        sections: [section({ svg })],
+        palette,
+        includeSource: true,
+      }),
+  };
+
+  for (const [name, build] of Object.entries(builders)) {
+    it(`${name}: strips script, on* handlers and javascript: hrefs`, () => {
+      const html = build(HOSTILE_SVG);
+      expect(html).not.toMatch(/pwn-|javascript:|onload=/);
+      expect(html).toContain('<text>one</text>');
+      expect(html).toContain('<text>two</text>');
+    });
+
+    it(`${name}: keeps markers, gradients, styles, links and case`, () => {
+      const drawing =
+        '<svg viewBox="0 0 100 50"><defs>' +
+        '<marker id="m" markerWidth="6" refX="5"><path d="M0 0L6 3"></path></marker>' +
+        '<linearGradient id="g" gradientUnits="userSpaceOnUse"><stop offset="0"></stop></linearGradient>' +
+        '<clipPath id="c"><rect width="1" height="1"></rect></clipPath></defs>' +
+        '<style>.a > .b { fill: url(#g) }</style>' +
+        '<a href="https://example.com/"><path class="a" style="stroke: red" marker-end="url(#m)" clip-path="url(#c)"></path></a>' +
+        '<use href="#m"></use></svg>';
+      const html = build(drawing);
+      const parse = (markup: string): string => {
+        const { body } = new JSDOM(markup).window.document;
+        return body.querySelector('.dgmo-svg > svg, body > svg')!.outerHTML;
+      };
+      expect(parse(html)).toBe(parse(drawing));
+    });
+  }
 });

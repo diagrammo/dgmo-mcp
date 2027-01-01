@@ -1,5 +1,6 @@
+import { createRequire } from 'node:module';
 import type { PaletteConfig } from '@diagrammo/dgmo/advanced';
-import { normalizeSvgForEmbed } from '@diagrammo/dgmo';
+import { normalizeSvgForEmbed, sanitizeSvgInPlace } from '@diagrammo/dgmo';
 import {
   BLOCK_CSS,
   buildDgmoBlockHtml,
@@ -231,6 +232,29 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+// jsdom is loaded on first use, so server startup does not pay for it. The
+// package ships no types; this names the only surface used here.
+const require = createRequire(import.meta.url);
+type SanitizeHost = Element & { innerHTML: string };
+let sanitizeHost: SanitizeHost | undefined;
+
+/**
+ * Renderer escaping is not the only barrier: run dgmo's own sanitizer over the
+ * SVG before it goes into a page. The string is parsed as HTML, which is how
+ * the browser will read it inside the report.
+ */
+function sanitizeSvg(svg: string): string {
+  if (!sanitizeHost) {
+    const { JSDOM } = require('jsdom') as {
+      JSDOM: new () => { window: { document: { body: SanitizeHost } } };
+    };
+    sanitizeHost = new JSDOM().window.document.body;
+  }
+  sanitizeHost.innerHTML = svg;
+  sanitizeSvgInPlace(sanitizeHost);
+  return sanitizeHost.innerHTML;
+}
+
 /**
  * Wrap one rendered diagram in the canonical embed block (BL-114). The MCP
  * renders single-theme through its own renderPipeline (render gate included),
@@ -243,7 +267,7 @@ function diagramBlock(
   dgmoSource: string | undefined,
   title: string | undefined
 ): string {
-  const svgsHtml = `<div class="dgmo-svg">${normalizeSvgForEmbed(svg)}</div>`;
+  const svgsHtml = `<div class="dgmo-svg">${sanitizeSvg(normalizeSvgForEmbed(svg))}</div>`;
   return buildDgmoBlockHtml(dgmoSource ?? '', svgsHtml, {
     mode: dgmoSource ? 'showcase' : 'diagram',
     ...(title ? { title } : {}),
