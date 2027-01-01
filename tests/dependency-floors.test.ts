@@ -33,6 +33,16 @@ const DEV_FLOORS: Record<string, string> = {
   'node-forge': '1.5.0',
 };
 
+/**
+ * A dev-only floor that holds one major line only, for a package the lockfile
+ * resolves on several lines where the advisory covers one. minimatch 11.x comes in
+ * under eslint and typescript-eslint; GHSA-p9q2-3w37-w9wr covers >=11.0.0 <11.0.25
+ * (diagrammo/diagrammo#3640). Its 3.x and 7.x copies are outside that range.
+ */
+const DEV_LINE_FLOORS: Record<string, string> = {
+  minimatch: '11.0.25',
+};
+
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (p: string) => readFileSync(resolve(root, p), 'utf8');
 
@@ -67,6 +77,16 @@ describe('production dependency floors', () => {
     (name, min) => {
       const versions = resolved(name);
       expect(versions, `${name} in pnpm-lock.yaml`).not.toEqual([]);
+      expect(versions.filter((v) => !atLeast(v, min))).toEqual([]);
+    }
+  );
+
+  it.each(Object.entries(DEV_LINE_FLOORS))(
+    'dev-only %s resolves at %s or newer on that major line',
+    (name, min) => {
+      const major = min.split('.')[0];
+      const versions = resolved(name).filter((v) => v.split('.')[0] === major);
+      expect(versions, `${name}@${major}.x in pnpm-lock.yaml`).not.toEqual([]);
       expect(versions.filter((v) => !atLeast(v, min))).toEqual([]);
     }
   );
