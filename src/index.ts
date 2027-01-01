@@ -853,13 +853,13 @@ tool(
     }
 
     let html: string;
-    if (diagrams.length === 1 && successes.length === 1) {
+    const [r] = results;
+    if (diagrams.length === 1 && r.svg) {
       // Single diagram → simple preview
-      const r = results[0];
       const shareResult = encodeDiagramUrl(r.dgmo);
       const shareUrl = shareResult.error ? undefined : shareResult.url;
       html = buildPreviewHtml({
-        svg: r.svg!,
+        svg: r.svg,
         title: r.title,
         dgmoSource: include_source ? r.dgmo : undefined,
         palette: paletteConfig,

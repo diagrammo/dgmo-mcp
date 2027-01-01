@@ -18,7 +18,7 @@
  * matrix ids (line, pie, raci, …) share another id's documented block.
  */
 export function parseTypeAliases(markdown: string): Map<string, string> {
-  const m = markdown.match(/<!--\s*TYPE-ALIASES:\s*([^>]*?)-->/);
+  const m = /<!--\s*TYPE-ALIASES:\s*([^>]*?)-->/.exec(markdown);
   const map = new Map<string, string>();
   if (!m) return map;
   for (const pair of m[1].trim().split(/\s+/)) {
@@ -37,8 +37,8 @@ export function parseTypeAliases(markdown: string): Map<string, string> {
  * if the markers are absent (older bundled reference).
  */
 export function extractColorRule(markdown: string): string | null {
-  const m = markdown.match(
-    /<!--\s*COLORS start\s*-->([\s\S]*?)<!--\s*COLORS end\s*-->/
+  const m = /<!--\s*COLORS start\s*-->([\s\S]*?)<!--\s*COLORS end\s*-->/.exec(
+    markdown
   );
   return m ? m[1].trim() : null;
 }
@@ -51,8 +51,8 @@ export function extractColorRule(markdown: string): string | null {
  * Returns null if the markers are absent (older bundled reference).
  */
 export function extractTitleRule(markdown: string): string | null {
-  const m = markdown.match(
-    /<!--\s*TITLE start\s*-->([\s\S]*?)<!--\s*TITLE end\s*-->/
+  const m = /<!--\s*TITLE start\s*-->([\s\S]*?)<!--\s*TITLE end\s*-->/.exec(
+    markdown
   );
   return m ? m[1].trim() : null;
 }
@@ -65,9 +65,10 @@ export function extractTitleRule(markdown: string): string | null {
  * every diagram. Returns null if the markers are absent (older bundled reference).
  */
 export function extractCategorizeRule(markdown: string): string | null {
-  const m = markdown.match(
-    /<!--\s*CATEGORIZE start\s*-->([\s\S]*?)<!--\s*CATEGORIZE end\s*-->/
-  );
+  const m =
+    /<!--\s*CATEGORIZE start\s*-->([\s\S]*?)<!--\s*CATEGORIZE end\s*-->/.exec(
+      markdown
+    );
   return m ? m[1].trim() : null;
 }
 
@@ -79,9 +80,10 @@ export function extractCategorizeRule(markdown: string): string | null {
  * Returns null if the markers are absent (older bundled reference).
  */
 export function extractCommentRule(markdown: string): string | null {
-  const m = markdown.match(
-    /<!--\s*COMMENTS start\s*-->([\s\S]*?)<!--\s*COMMENTS end\s*-->/
-  );
+  const m =
+    /<!--\s*COMMENTS start\s*-->([\s\S]*?)<!--\s*COMMENTS end\s*-->/.exec(
+      markdown
+    );
   return m ? m[1].trim() : null;
 }
 

@@ -62,6 +62,17 @@ export default tseslint.config(
       '@typescript-eslint/no-deprecated': 'error',
     },
   },
+  {
+    files: ['src/**/*.ts'],
+    rules: {
+      // `re.exec(str)` over `str.match(re)` (#3567).
+      '@typescript-eslint/prefer-regexp-exec': 'error',
+      // A void call is a statement, never a returned value (#3567).
+      '@typescript-eslint/no-confusing-void-expression': 'error',
+      // Narrow the value; no `!` (#3567).
+      '@typescript-eslint/no-non-null-assertion': 'error',
+    },
+  },
   // Tests print advisory reports to vitest's output, not to the MCP stream.
   {
     files: ['tests/**/*.ts'],

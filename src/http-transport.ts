@@ -283,9 +283,12 @@ export function startHttpServer(
         server: httpServer,
         port,
         close: () =>
-          new Promise<void>((done, fail) =>
-            httpServer.close((err) => (err ? fail(err) : done()))
-          ),
+          new Promise<void>((done, fail) => {
+            httpServer.close((err) => {
+              if (err) fail(err);
+              else done();
+            });
+          }),
       });
     });
   });
